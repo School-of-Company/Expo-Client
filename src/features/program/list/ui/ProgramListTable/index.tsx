@@ -6,6 +6,7 @@ import React, { useMemo } from 'react';
 import { ProgramNavigation } from '@/entities/program';
 import { getRegistrationRoutes } from '@/shared/config';
 import { withLoading } from '@/shared/hocs';
+import { buttonStyles, Icon } from '@/shared/ui';
 import { TableForm } from '@/shared/ui/Table';
 import { standardCategories, trainingCategories } from '../../model/category';
 import { useProgramQueries } from '../../model/useProgramData';
@@ -33,40 +34,53 @@ const ProgramListTable = ({ expoId }: { expoId: string }) => {
     [programQueries.data],
   );
 
-  const routeActions = {
-    RouteActions: (programId: number) => {
-      router.push(
-        `/admin/program/${expoId}/detail/${programId}?navigation=${navigation}`,
-      );
-    },
-  };
+  const openProgram = (programId: number) =>
+    router.push(
+      `/admin/program/${expoId}/detail/${programId}?navigation=${navigation}`,
+    );
 
   return withLoading({
     isLoading,
     children: (
-      <div className="flex w-full max-w-[1200px] flex-1 flex-col space-y-46 overflow-y-auto">
+      <div className="flex w-full flex-1 flex-col gap-24">
         <ProgramNavigation />
         {/* 이 화면은 조회·출석용이다. 회차 추가·폼 연결·정원은 신청관리 화면에서 정한다 */}
-        <div className="flex items-center justify-between gap-16 rounded-sm border-1 border-solid border-gray-200 px-20 py-12 mobile:flex-col mobile:items-stretch">
-          <p className="text-body2r text-gray-500">
-            프로그램 회차 추가, 묶음, 신청 폼 연결, 정원·모집 기간은 프로그램
-            신청 설정에서 바꿉니다.
-          </p>
+        <div className="flex items-center justify-between gap-16 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary px-20 py-16 mobile:flex-col mobile:items-stretch mobile:px-16">
+          <div className="flex min-w-0 items-start gap-12">
+            <Icon
+              name="setting"
+              size={18}
+              className="mt-2 shrink-0 text-neutral-tertiary"
+            />
+            <p className="break-keep text-label1 font-medium text-neutral-secondary">
+              프로그램 회차 추가, 묶음, 신청 폼 연결, 정원·모집 기간은 프로그램
+              신청 설정에서 바꿉니다.
+            </p>
+          </div>
           <Link
             href={getRegistrationRoutes(expoId).schedule}
-            className="shrink-0 rounded-sm border-1 border-solid border-main-600 px-16 py-8 text-center text-caption1b text-main-600"
+            className={buttonStyles({
+              size: 'medium',
+              appearance: 'outlined',
+              color: 'assistive',
+              fullWidth: false,
+            })}
           >
             프로그램 신청 설정
+            <Icon name="chevronRightSmall" size={18} />
           </Link>
         </div>
-        <TableForm
-          categories={requestPrintCategories}
-          data={programData}
-          maxHeight="414px"
-          footerType="route"
-          text="프로그램 수"
-          actions={routeActions}
-        />
+        {/* 표는 공용 TableForm 이 테두리를 그린다. 회색 바탕 위에서 흰 면으로 보이게만 깐다 */}
+        <div className="rounded-16">
+          <TableForm
+            categories={requestPrintCategories}
+            data={programData}
+            maxHeight="414px"
+            footerType="default"
+            text="프로그램 수"
+            onRowClick={openProgram}
+          />
+        </div>
       </div>
     ),
   });

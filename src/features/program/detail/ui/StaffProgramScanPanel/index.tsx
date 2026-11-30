@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { getPublicStandardProgram } from '@/shared/api/getStandardProgram';
 import { getTrainingProgram } from '@/shared/api/getTrainingProgram';
 import { Program } from '@/shared/types/program/list/type';
+import { Card, FormField, Icon, Select, TextButton } from '@/shared/ui';
 import {
   ProgramScanType,
   useProgramAttendanceScan,
@@ -65,67 +66,72 @@ const StaffProgramScanPanel = ({ expoId }: { expoId: string }) => {
 
   return (
     <div className="flex flex-col gap-16">
-      <div
-        role="group"
-        aria-label="프로그램 종류"
-        className="grid grid-cols-2 gap-8"
-      >
-        {(['standard', 'training'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={type === value}
-            onClick={() => {
-              setType(value);
-              setProgramId('');
-            }}
-            className={`rounded-sm border-1 border-solid px-12 py-10 text-body2b ${
-              type === value
-                ? 'border-main-600 bg-main-600 text-white'
-                : 'border-gray-200 text-gray-600'
-            }`}
-          >
-            {TYPE_LABEL[value]}
-          </button>
-        ))}
-      </div>
-      <label className="flex flex-col gap-8">
-        <span className="text-caption1r text-gray-600">출석을 받을 회차</span>
-        <select
-          value={programId}
-          onChange={(event) => setProgramId(event.target.value)}
-          disabled={programs.isLoading || programs.isError}
-          className="rounded-sm border-1 border-solid border-gray-200 px-12 py-10 text-body2r text-black"
+      <Card as="section" className="flex flex-col gap-20">
+        {/* Segmented Control (Large 48 · 바깥 padding 4 · r14) */}
+        <div
+          role="group"
+          aria-label="프로그램 종류"
+          className="flex gap-4 rounded-14 bg-neutral-secondary p-4"
         >
-          <option value="">
-            {programs.isLoading ? '불러오는 중...' : '회차를 고르세요'}
-          </option>
-          {sorted.map((program) => (
-            <option key={program.id} value={String(program.id)}>
-              {toShortTime(program.startedAt)} {program.title}
-            </option>
+          {(['standard', 'training'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={type === value}
+              onClick={() => {
+                setType(value);
+                setProgramId('');
+              }}
+              className={`flex h-40 flex-1 items-center justify-center rounded-10 px-12 text-body2 transition-colors duration-150 focus-visible:shadow-ring ${
+                type === value
+                  ? 'bg-neutral-primary font-bold text-neutral-primary shadow-xsmall'
+                  : 'font-medium text-neutral-tertiary hover:text-neutral-secondary'
+              }`}
+            >
+              {TYPE_LABEL[value]}
+            </button>
           ))}
-        </select>
-      </label>
-      {programs.isError && (
-        <div role="alert" className="flex items-center justify-between gap-12">
-          <p className="break-keep text-body2r text-gray-500">
-            {programs.error.message}
-          </p>
-          <button
-            type="button"
-            onClick={() => programs.refetch()}
-            className="shrink-0 text-body2r text-main-600 underline"
-          >
-            다시 시도
-          </button>
         </div>
-      )}
-      {programs.isSuccess && sorted.length === 0 && (
-        <p className="text-body2r text-gray-500">
-          {TYPE_LABEL[type]} 회차가 없습니다.
-        </p>
-      )}
+        <FormField label="출석을 받을 회차">
+          <Select
+            value={programId}
+            onChange={(event) => setProgramId(event.target.value)}
+            disabled={programs.isLoading || programs.isError}
+          >
+            <option value="">
+              {programs.isLoading ? '불러오는 중...' : '회차를 고르세요'}
+            </option>
+            {sorted.map((program) => (
+              <option key={program.id} value={String(program.id)}>
+                {toShortTime(program.startedAt)} {program.title}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        {programs.isError && (
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-12"
+          >
+            <p className="flex min-w-0 items-start gap-6 break-keep text-label1 font-medium text-negative">
+              <Icon
+                name="circleExclamationFill"
+                size={16}
+                className="mt-2 shrink-0"
+              />
+              {programs.error.message}
+            </p>
+            <TextButton size="small" onClick={() => programs.refetch()}>
+              다시 시도
+            </TextButton>
+          </div>
+        )}
+        {programs.isSuccess && sorted.length === 0 && (
+          <p className="text-label1 font-regular text-neutral-tertiary">
+            {TYPE_LABEL[type]} 회차가 없습니다.
+          </p>
+        )}
+      </Card>
       {programId ? (
         <ProgramAttendance
           key={`${type}-${programId}`}
@@ -134,7 +140,7 @@ const StaffProgramScanPanel = ({ expoId }: { expoId: string }) => {
           type={type}
         />
       ) : (
-        <p className="rounded-sm bg-gray-100 px-16 py-24 text-center text-body2r text-gray-500">
+        <p className="break-keep rounded-16 border-1 border-dashed border-neutral-secondary bg-neutral-primary px-20 py-24 text-center text-body1 font-regular text-neutral-tertiary">
           회차를 고르면 QR 스캔을 시작합니다.
         </p>
       )}
