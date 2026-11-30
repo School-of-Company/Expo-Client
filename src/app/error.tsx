@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { Button } from '@/shared/ui';
+import { Button, EmptyState } from '@/shared/ui';
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -16,25 +16,36 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div
+    <main
       role="alert"
-      className="flex min-h-screen w-full flex-col items-center justify-center gap-16 p-16"
+      className="flex min-h-screen w-full items-center justify-center bg-background-secondary px-20"
     >
-      <h1 className="text-h3b text-gray-700">문제가 발생했습니다</h1>
-      <p className="break-keep text-center text-body2r text-gray-500">
-        일시적인 오류일 수 있습니다. 잠시 후 다시 시도해 주세요.
-      </p>
-      <div className="flex w-[320px] max-w-full gap-12">
-        <Button variant="white" onClick={reset}>
-          다시 시도
-        </Button>
-        <Link
-          href="/"
-          className="flex h-[50px] w-full items-center justify-center rounded-sm bg-main-600 text-body1b text-white"
-        >
-          홈으로
-        </Link>
+      <div className="w-full max-w-[440px] rounded-24 border-1 border-solid border-neutral-tertiary bg-neutral-primary shadow-small">
+        <EmptyState
+          icon="circleExclamation"
+          title="문제가 발생했습니다"
+          description="일시적인 오류일 수 있습니다. 잠시 후 다시 시도해 주세요."
+          action={
+            <div className="flex w-full max-w-[320px] gap-8">
+              <Button
+                appearance="outlined"
+                color="assistive"
+                size="medium"
+                leadingIcon="refresh"
+                onClick={reset}
+              >
+                다시 시도
+              </Button>
+              <Link
+                href="/"
+                className="interaction flex h-40 w-full items-center justify-center rounded-12 bg-brand text-label1 font-bold text-static-white transition-colors duration-150 focus-visible:shadow-ring"
+              >
+                홈으로
+              </Link>
+            </div>
+          }
+        />
       </div>
-    </div>
+    </main>
   );
 }
