@@ -57,7 +57,7 @@ const AdminProfile = ({ data }: { data: AdminData }) => {
             type="button"
             onClick={() => logout()}
             disabled={isLogoutPending || isLogoutSuccess}
-            className="text-body2 w-full rounded-[6px] px-16 py-8 text-gray-500 hover:bg-error hover:text-white"
+            className="w-full rounded-[6px] px-16 py-8 text-body2 text-gray-500 hover:bg-error hover:text-white"
           >
             로그아웃
           </button>
@@ -65,7 +65,7 @@ const AdminProfile = ({ data }: { data: AdminData }) => {
             type="button"
             onClick={() => deleteAccount()}
             disabled={isDeletePending || isDeleteSuccess}
-            className="text-body2 w-full rounded-[6px] px-16 py-8 text-gray-500 hover:bg-error hover:text-white"
+            className="w-full rounded-[6px] px-16 py-8 text-body2 text-gray-500 hover:bg-error hover:text-white"
           >
             회원탈퇴
           </button>

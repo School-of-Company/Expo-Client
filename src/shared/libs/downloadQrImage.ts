@@ -1,3 +1,5 @@
+import { CANVAS_COLORS } from '@/shared/styles/tokens';
+
 const PADDING = 24;
 const FONT_SIZE = 36;
 const LINE_HEIGHT = 48;
@@ -35,10 +37,10 @@ export const downloadQrImage = (qr: HTMLCanvasElement, caption: string) => {
   // 캔버스 크기를 바꾸면 컨텍스트가 초기화되므로 크기 지정 뒤에 다시 그린다
   canvas.width = width;
   canvas.height = qr.height + PADDING * 2 + lines.length * LINE_HEIGHT;
-  context.fillStyle = '#fff';
+  context.fillStyle = CANVAS_COLORS.staticWhite;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(qr, PADDING, PADDING);
-  context.fillStyle = '#121212';
+  context.fillStyle = CANVAS_COLORS.foregroundNeutralPrimary;
   context.font = font;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
