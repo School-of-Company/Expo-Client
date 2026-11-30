@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight } from '@/shared/assets/icons';
+import { Icon } from '@/shared/ui';
 
 const NavigationBar = ({ totalPage }: { totalPage: number }) => {
   const router = useRouter();
@@ -37,19 +37,20 @@ const NavigationBar = ({ totalPage }: { totalPage: number }) => {
     startPage = Math.max(1, endPage - maxPagesToShow + 1);
   }
 
-  // 보이는 숫자 간격은 그대로 두고 각 버튼의 누르는 영역을 44px 로 넓힌다
-  const hitArea = 'flex h-[44px] min-w-[44px] items-center justify-center';
+  // Figma Pagination: 페이지 40·r10, 현재 페이지는 채운 면으로 구분한다
+  const hitArea =
+    'interaction flex h-40 min-w-40 items-center justify-center rounded-10 px-8 transition-colors duration-150 disabled:cursor-not-allowed disabled:text-disable';
 
   return (
-    <nav aria-label="페이지 이동" className="flex items-center">
+    <nav aria-label="페이지 이동" className="flex items-center gap-4">
       <button
         type="button"
         onClick={handlePrev}
         disabled={currentPage === 1}
         aria-label="이전 페이지"
-        className={hitArea}
+        className={`${hitArea} text-neutral-secondary`}
       >
-        <ArrowLeft size={24} />
+        <Icon name="chevronLeft" size={20} />
       </button>
       {Array.from({ length: endPage - startPage + 1 }, (_, i) => {
         const page = startPage + i;
@@ -58,8 +59,10 @@ const NavigationBar = ({ totalPage }: { totalPage: number }) => {
           <button
             type="button"
             key={page}
-            className={`${hitArea} text-body1r ${
-              isActive ? 'text-main-600' : 'text-gray-400'
+            className={`${hitArea} text-label1 ${
+              isActive
+                ? 'bg-neutral-inverse font-bold text-neutral-inverse'
+                : 'font-medium text-neutral-tertiary'
             }`}
             onClick={() => changePage(page)}
             aria-label={`${page}페이지`}
@@ -74,9 +77,9 @@ const NavigationBar = ({ totalPage }: { totalPage: number }) => {
         onClick={handleNext}
         disabled={currentPage === totalPage}
         aria-label="다음 페이지"
-        className={hitArea}
+        className={`${hitArea} text-neutral-secondary`}
       >
-        <ArrowRight />
+        <Icon name="chevronRight" size={20} />
       </button>
     </nav>
   );

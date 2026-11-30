@@ -1,7 +1,5 @@
 import { cva, VariantProps } from 'class-variance-authority';
-
-import { Check, Trash } from '@/shared/assets/icons';
-import SmallButton from '@/shared/ui/SmallButton';
+import Button from '../../Button';
 
 type ActionKeys =
   | 'CheckBadge'
@@ -22,21 +20,24 @@ type TableFooterProps<Id> = VariantProps<typeof tableFooterStyles> & {
   isExporting?: boolean;
 };
 
-const tableFooterStyles = cva('flex justify-between items-center', {
-  variants: {
-    type: {
-      file: 'flex justify-between',
-      default: 'flex gap-6',
-      print: 'flex justify-between',
-      check: 'flex justify-between',
-      delete: 'flex justify-between',
-      route: 'flex justify-between',
+const tableFooterStyles = cva(
+  'flex flex-wrap items-center justify-between gap-12 border-t-1 border-solid border-neutral-tertiary px-20 py-14',
+  {
+    variants: {
+      type: {
+        file: '',
+        default: '',
+        print: '',
+        check: '',
+        delete: '',
+        route: '',
+      },
+    },
+    defaultVariants: {
+      type: 'default',
     },
   },
-  defaultVariants: {
-    type: 'default',
-  },
-});
+);
 
 const TableFooter = <Id extends string | number>({
   text = '참가자 전체 인원',
@@ -57,84 +58,93 @@ const TableFooter = <Id extends string | number>({
     }
   };
 
+  // 고른 행이 있어야 하는 동작은 고르기 전까지 막아 둔다
+  const needsSelection = selectItemBoolean !== false && selectItem === null;
+
   return (
     <div className={tableFooterStyles({ type })}>
-      <div className="flex gap-20 mobile:gap-12">
-        <p className="text-body2r text-gray-500 mobile:text-caption1r">
-          {text}
-        </p>
-        <p className="text-body2r text-main-600 mobile:text-caption1r">{num}</p>
-      </div>
+      <p className="flex items-center gap-6 text-label1 font-regular text-neutral-tertiary">
+        {text}
+        <span className="font-bold text-brand">{num.toLocaleString()}</span>
+      </p>
 
       {type === 'file' && (
-        <div className="flex items-center gap-20 mobile:gap-16">
-          <p className="text-body1r text-gray-400">출력</p>
-          <SmallButton
-            text={isExporting ? '받는 중...' : 'Excel'}
-            onClick={() => handleActionClick('exportExcel')}
-            disabled={isExporting}
-          />
-        </div>
+        <Button
+          appearance="outlined"
+          color="assistive"
+          size="small"
+          fullWidth={false}
+          leadingIcon="download"
+          loading={isExporting}
+          onClick={() => handleActionClick('exportExcel')}
+        >
+          Excel 출력
+        </Button>
       )}
 
       {type === 'print' && (
-        <div className="flex items-center gap-20 mobile:gap-16">
-          <p className="text-body2r text-gray-400 mobile:text-caption1r">
-            출력
-          </p>
-          <SmallButton
-            text="QR출력"
-            onClick={() => handleActionClick('PrintBadge')}
-          />
-        </div>
+        <Button
+          appearance="outlined"
+          color="assistive"
+          size="small"
+          fullWidth={false}
+          leadingIcon="printer"
+          disabled={needsSelection}
+          onClick={() => handleActionClick('PrintBadge')}
+        >
+          QR 출력
+        </Button>
       )}
 
       {type === 'check' && (
-        <div className="flex items-center gap-20 mobile:gap-16">
-          <button
-            type="button"
-            className="flex items-center gap-20 mobile:gap-8"
-            onClick={() => handleActionClick('CheckBadge')}
-          >
-            <p className="text-body1r text-gray-400 mobile:text-caption1r">
-              승인
-            </p>
-            <Check />
-          </button>
-          <button
-            type="button"
-            className="flex items-center gap-20 mobile:gap-8"
+        <div className="flex items-center gap-8">
+          <Button
+            appearance="outlined"
+            color="negative"
+            size="small"
+            fullWidth={false}
+            leadingIcon="trash"
+            disabled={needsSelection}
             onClick={() => handleActionClick('DeleteBadge')}
           >
-            <p className="text-body1r text-gray-400 mobile:text-caption1r">
-              삭제
-            </p>
-            <Trash />
-          </button>
+            삭제
+          </Button>
+          <Button
+            size="small"
+            fullWidth={false}
+            leadingIcon="check"
+            disabled={needsSelection}
+            onClick={() => handleActionClick('CheckBadge')}
+          >
+            승인
+          </Button>
         </div>
       )}
 
       {type === 'delete' && (
-        <div className="flex items-center gap-20 mobile:gap-8">
-          <button
-            type="button"
-            className="flex items-center gap-20"
-            onClick={() => handleActionClick('DeleteBadge')}
-          >
-            <p className="text-body1r text-gray-400 mobile:text-caption1r">
-              삭제
-            </p>
-            <Trash />
-          </button>
-        </div>
+        <Button
+          appearance="outlined"
+          color="negative"
+          size="small"
+          fullWidth={false}
+          leadingIcon="trash"
+          disabled={needsSelection}
+          onClick={() => handleActionClick('DeleteBadge')}
+        >
+          삭제
+        </Button>
       )}
+
       {type === 'route' && (
-        <div className="flex items-center gap-20">
-          <SmallButton
-            text="이동"
-            onClick={() => handleActionClick('RouteActions')}
-          />
-        </div>
+        <Button
+          size="small"
+          fullWidth={false}
+          trailingIcon="chevronRightSmall"
+          disabled={needsSelection}
+          onClick={() => handleActionClick('RouteActions')}
+        >
+          이동
+        </Button>
       )}
     </div>
   );

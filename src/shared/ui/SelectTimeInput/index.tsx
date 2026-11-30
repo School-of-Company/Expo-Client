@@ -29,7 +29,7 @@ const CustomTimeInput = forwardRef<HTMLInputElement, CustomInputProps>(
         placeholder={placeholder}
         readOnly
         disabled={disabled}
-        className={`flex w-full rounded-sm border-1 border-solid border-gray-200 bg-transparent px-8 py-4 text-body2r outline-none duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${isEmpty ? 'text-center' : 'text-left'}`}
+        className={`flex h-40 w-full cursor-pointer rounded-12 border-1 border-solid border-neutral-secondary bg-neutral-primary px-12 text-label1 font-regular text-neutral-primary outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-neutral-quaternary hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring disabled:cursor-not-allowed disabled:bg-disable disabled:text-disable ${isEmpty ? 'text-center' : 'text-left'}`}
       />
     );
   },

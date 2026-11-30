@@ -1,3 +1,5 @@
+import Icon from '../../Icon';
+
 interface TableItemProps<
   T extends { id: string | number } & Record<string, unknown>,
   K extends string | number = T['id'],
@@ -8,6 +10,8 @@ interface TableItemProps<
   state: K | null;
   setState: React.Dispatch<React.SetStateAction<K | null>>;
   selectItemBoolean: boolean;
+  /** 있으면 행을 눌러 바로 연다 (선택 대신 이동) */
+  onOpen?: (key: K) => void;
   categories: string[];
 }
 
@@ -21,6 +25,7 @@ const TableItem = <
   setState,
   selectItemBoolean,
   categories,
+  onOpen,
 }: TableItemProps<T, K>) => {
   const handleSelectItem = (key: K) => {
     if (!selectItemBoolean) return;
@@ -54,6 +59,7 @@ const TableItem = <
   const getFieldValue = (category: string): RenderValueType => {
     switch (category) {
       case '번호':
+      case 'ID':
       case '아이디':
         return data.id;
       case '이름':
@@ -81,6 +87,7 @@ const TableItem = <
       case '명찰 출력':
         return data['badge' as keyof T] != null;
       case '박람회이름':
+      case '박람회 이름':
         return data['title' as keyof T];
       case '박람회 설명':
         return data['description' as keyof T];
@@ -111,25 +118,29 @@ const TableItem = <
   return (
     <button
       type="button"
-      onClick={() => handleSelectItem(rowKey)}
-      className={`flex w-full items-center justify-between rounded-sm border-1 border-solid border-gray-200 py-8 ${
-        isSelected ? 'bg-main-100' : 'bg-white'
+      onClick={() => (onOpen ? onOpen(rowKey) : handleSelectItem(rowKey))}
+      aria-pressed={onOpen ? undefined : isSelected}
+      className={`flex min-h-52 w-full items-center justify-between border-0 border-b-1 border-solid border-neutral-tertiary px-8 transition-colors duration-150 last:border-b-0 focus-visible:shadow-ring ${
+        isSelected
+          ? 'bg-brand-subtle font-bold text-brand'
+          : 'interaction-light bg-neutral-primary font-regular text-neutral-primary'
       }`}
     >
       {categories.map((category, index) => (
         <div
           key={index}
-          className="flex-1 overflow-hidden text-center text-body2r text-gray-500"
-          style={{
-            display: '-webkit-box',
-            WebkitLineClamp: 1,
-            WebkitBoxOrient: 'vertical',
-            textOverflow: 'ellipsis',
-          }}
+          className="min-w-0 flex-1 truncate px-8 text-left text-label1"
         >
           {renderValue(getFieldValue(category))}
         </div>
       ))}
+      {onOpen && (
+        <Icon
+          name="chevronRightSmall"
+          size={20}
+          className="w-28 shrink-0 text-neutral-quaternary"
+        />
+      )}
     </button>
   );
 };

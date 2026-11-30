@@ -2,6 +2,97 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * 상호작용 상태 레이어 (Figma Element / Interaction)
+ * 누르는 요소 위에 #171719 레이어를 덮고 불투명도로 상태를 보인다. 면 색과 상관없이 같은 규칙이다.
+ *   interaction        Normal  : 올림 5%   · 키보드 포커스 8%  · 누름 12%
+ *   interaction-light  Light   : 3.75%    · 6%              · 9%
+ *   interaction-strong Strong  : 7.5%     · 12%             · 18%
+ *   interaction-press  자기 hover 색이 있는 요소에 포커스 · 누름만 더한다
+ *   interaction-halo   체크박스 · 라디오처럼 작은 조작부 둘레에 둥근 레이어를 띄운다
+ * 레이어는 ::before 를 쓴다. 비활성(:disabled, aria-disabled)이면 보이지 않는다.
+ */
+@layer components {
+  .interaction,
+  .interaction-light,
+  .interaction-strong,
+  .interaction-press,
+  .interaction-halo {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .interaction::before,
+  .interaction-light::before,
+  .interaction-strong::before,
+  .interaction-press::before,
+  .interaction-halo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background-color: #171719;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms;
+  }
+
+  .interaction-halo::before {
+    inset: -8px;
+    border-radius: 9999px;
+  }
+
+  .interaction:hover::before,
+  .interaction-halo:hover::before {
+    opacity: 0.05;
+  }
+  .interaction:focus-visible::before,
+  .interaction-press:focus-visible::before,
+  .interaction-halo:has(:focus-visible)::before {
+    opacity: 0.08;
+  }
+  .interaction:active::before,
+  .interaction-press:active::before,
+  .interaction-halo:active::before {
+    opacity: 0.12;
+  }
+
+  .interaction-light:hover::before {
+    opacity: 0.0375;
+  }
+  .interaction-light:focus-visible::before {
+    opacity: 0.06;
+  }
+  .interaction-light:active::before {
+    opacity: 0.09;
+  }
+
+  .interaction-strong:hover::before {
+    opacity: 0.075;
+  }
+  .interaction-strong:focus-visible::before {
+    opacity: 0.12;
+  }
+  .interaction-strong:active::before {
+    opacity: 0.18;
+  }
+
+  .interaction:disabled::before,
+  .interaction-light:disabled::before,
+  .interaction-strong:disabled::before,
+  .interaction-press:disabled::before,
+  .interaction[aria-disabled='true']::before,
+  .interaction-light[aria-disabled='true']::before,
+  .interaction-halo:has(:disabled)::before {
+    opacity: 0;
+  }
+}
+
+/*
+ * 예전 색 변수. 아직 디자인 시스템으로 옮기지 않은 화면(text-gray-500, bg-main-100 등)이 쓴다.
+ * 화면을 모두 옮기면 tailwind.config.ts 의 LEGACY 와 함께 지운다. 새 코드에서는 쓰지 않는다.
+ */
 :root {
   --color-gray-100: #e9e9e9;
   --color-gray-200: #d3d3d3;
@@ -18,11 +109,127 @@
   --color-main-300: #a2c7ff;
   --color-main-400: #82b4ff;
   --color-main-500: #63a2ff;
-  --color-main-600: #448fff;
 
   --color-black: #121212;
   --color-white: #ffffff;
   --color-error: #df454a;
+}
+
+/*
+ * 디자인 시스템 색 토큰 (docs/design-system.md, Light 테마)
+ * 화면에서는 tailwind 클래스(text-neutral-primary, bg-brand 등)로만 쓴다. 이 변수를 직접 쓰지 않는다.
+ * Brand 는 프로젝트 메인 컬러(--color-main-600)에서 만든다.
+ */
+:root {
+  /* 프로젝트 메인 컬러 */
+  --color-main-600: #448fff;
+
+  /* Static */
+  --ds-static-white: #ffffff;
+  --ds-static-black: #000000;
+
+  /* Background */
+  --ds-background-neutral-primary: #ffffff;
+  --ds-background-neutral-secondary: #f7f7f8;
+
+  /* Surface */
+  --ds-surface-neutral-primary: #ffffff;
+  --ds-surface-neutral-secondary: rgb(112 115 124 / 0.08);
+  --ds-surface-neutral-tertiary: rgb(112 115 124 / 0.05);
+  --ds-surface-neutral-strong: rgb(112 115 124 / 0.16);
+  --ds-surface-neutral-inverse: #1b1c1e;
+  --ds-surface-brand-primary: var(--color-main-600);
+  --ds-surface-brand-strong: color-mix(in srgb, var(--color-main-600), #000 8%);
+  --ds-surface-brand-heavy: color-mix(in srgb, var(--color-main-600), #000 16%);
+  --ds-surface-brand-subtle: color-mix(
+    in srgb,
+    var(--color-main-600) 5%,
+    transparent
+  );
+  --ds-surface-elevated-primary: #ffffff;
+  --ds-surface-elevated-secondary: #f7f7f8;
+  --ds-surface-disable-primary: #f4f4f5;
+  --ds-surface-positive-primary: rgb(0 191 64 / 0.08);
+  --ds-surface-cautionary-primary: rgb(255 146 0 / 0.08);
+  --ds-surface-negative-primary: rgb(255 66 66 / 0.08);
+  --ds-surface-negative-strong: rgb(255 66 66 / 0.12);
+  --ds-surface-accent-lime: rgb(88 207 4 / 0.08);
+  --ds-surface-accent-lime-opaque: #58cf04;
+  --ds-surface-accent-cyan: rgb(0 189 222 / 0.08);
+  --ds-surface-accent-cyan-opaque: #00bdde;
+  --ds-surface-accent-light-blue: rgb(0 174 255 / 0.08);
+  --ds-surface-accent-light-blue-opaque: #00aeff;
+  --ds-surface-accent-violet: rgb(101 65 242 / 0.08);
+  --ds-surface-accent-violet-opaque: #6541f2;
+  --ds-surface-accent-purple: rgb(203 89 255 / 0.08);
+  --ds-surface-accent-purple-opaque: #cb59ff;
+  --ds-surface-accent-pink: rgb(245 83 218 / 0.08);
+  --ds-surface-accent-pink-opaque: #f553da;
+
+  /* Foreground */
+  --ds-foreground-neutral-primary: #171719;
+  --ds-foreground-neutral-secondary: rgb(46 47 51 / 0.88);
+  --ds-foreground-neutral-tertiary: rgb(55 56 60 / 0.61);
+  --ds-foreground-neutral-quaternary: rgb(55 56 60 / 0.28);
+  --ds-foreground-neutral-strong: #000000;
+  --ds-foreground-neutral-inverse: #f7f7f8;
+  --ds-foreground-disable-primary: rgb(55 56 60 / 0.16);
+  --ds-foreground-inactive-primary: #989ba2;
+  --ds-foreground-brand-primary: var(--color-main-600);
+  --ds-foreground-brand-inverse: color-mix(
+    in srgb,
+    var(--color-main-600),
+    #fff 20%
+  );
+  --ds-foreground-positive-primary: #00bf40;
+  --ds-foreground-cautionary-primary: #ff9200;
+  --ds-foreground-negative-primary: #ff4242;
+  --ds-foreground-negative-strong: #e52222;
+  --ds-foreground-accent-lime: #429e00;
+  --ds-foreground-accent-cyan: #0098b2;
+  --ds-foreground-accent-light-blue: #008dcf;
+  --ds-foreground-accent-violet: #5b37ed;
+  --ds-foreground-accent-purple: #ad36e3;
+  --ds-foreground-accent-pink: #e846cd;
+
+  /* Line */
+  --ds-line-neutral-primary: rgb(112 115 124 / 0.22);
+  --ds-line-neutral-secondary: rgb(112 115 124 / 0.16);
+  --ds-line-neutral-tertiary: rgb(112 115 124 / 0.08);
+  --ds-line-neutral-primary-opaque: #e1e2e4;
+  --ds-line-neutral-secondary-opaque: #eaebec;
+  --ds-line-neutral-tertiary-opaque: #f4f4f5;
+  --ds-line-brand-primary: color-mix(
+    in srgb,
+    var(--color-main-600) 28%,
+    transparent
+  );
+  --ds-line-brand-strong: color-mix(
+    in srgb,
+    var(--color-main-600) 43%,
+    transparent
+  );
+  --ds-line-brand-focus: color-mix(
+    in srgb,
+    var(--color-main-600) 12%,
+    transparent
+  );
+  --ds-line-positive-primary: rgb(0 191 64 / 0.43);
+  --ds-line-cautionary-primary: rgb(255 146 0 / 0.43);
+  --ds-line-negative-primary: rgb(255 66 66 / 0.43);
+  --ds-line-negative-strong: rgb(255 66 66 / 0.52);
+  --ds-line-negative-focus: rgb(255 66 66 / 0.12);
+  --ds-line-accent-lime: rgb(66 158 0 / 0.43);
+  --ds-line-accent-cyan: rgb(0 152 178 / 0.43);
+  --ds-line-accent-light-blue: rgb(0 141 207 / 0.43);
+  --ds-line-accent-violet: rgb(91 55 237 / 0.43);
+  --ds-line-accent-purple: rgb(173 54 227 / 0.43);
+  --ds-line-accent-pink: rgb(232 70 205 / 0.43);
+
+  /* Effect */
+  --ds-effect-dimmer-primary: rgb(23 23 25 / 0.52);
+  --ds-effect-transparent-primary: rgb(255 255 255 / 0.08);
+  --ds-effect-transparent-secondary: rgb(255 255 255 / 0.28);
 }
 
 html,
@@ -127,7 +334,9 @@ input:focus::-webkit-input-placeholder {
 button {
   cursor: pointer;
   outline: none;
-  border: none;
+  /* 굵기만 0 으로 둔다. border-none 이면 border-solid 를 줄 때 브라우저 기본 굵기가 살아난다 */
+  border-width: 0;
+  border-style: solid;
 }
 
 html {
@@ -135,7 +344,9 @@ html {
   scrollbar-gutter: stable;
 }
 body {
-  background-color: #fff;
+  background-color: var(--ds-background-neutral-primary);
+  color: var(--ds-foreground-neutral-primary);
+  font-weight: 400;
 }
 
 html,

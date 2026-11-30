@@ -31,3 +31,6 @@ const CheckBox = ({ text, name, setValue, watch }: CheckBoxProps) => {
 };
 
 export default CheckBox;
+
+/** 디자인 시스템 Checkbox · Radio. 화면을 옮기면 위 CheckBox 는 지운다 */
+export { Checkbox, Radio } from './Control';
