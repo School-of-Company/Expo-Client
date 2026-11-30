@@ -6,7 +6,7 @@ import {
   useGiftPickupStatusQuery,
 } from '@/entities/survey';
 import { getErrorStatus } from '@/shared/libs/http/apiError';
-import { Button } from '@/shared/ui';
+import { Button, Icon } from '@/shared/ui';
 import { isPickupDone } from '../../lib/giftPickup';
 
 export const GIFT_NOTICE =
@@ -38,7 +38,7 @@ const SurveyGiftPickup = ({
   // 기념품 수령 안내는 제출자 전원에게 보인다. 상태를 못 받았거나 아직 받는 중이어도 먼저 보여
   // 참가자가 무엇을 해야 하는지 알게 한다(완료된 뒤에만 거둔다)
   const notice = (
-    <p className="break-keep text-center text-body1b text-black">
+    <p className="break-keep text-center text-body1 font-bold text-neutral-primary">
       {GIFT_NOTICE}
     </p>
   );
@@ -65,9 +65,12 @@ const SurveyGiftPickup = ({
 
   if (isLoading) {
     return (
-      <div className="flex w-full max-w-[420px] flex-col items-center gap-12 rounded-sm border-1 border-solid border-gray-200 p-24">
+      <div className="flex w-full flex-col items-center gap-12 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-24 shadow-xsmall mobile:p-20">
         {notice}
-        <p role="status" className="text-caption1r text-gray-500">
+        <p
+          role="status"
+          className="text-label1 font-regular text-neutral-tertiary"
+        >
           직원확인 상태를 확인하는 중입니다...
         </p>
       </div>
@@ -76,22 +79,27 @@ const SurveyGiftPickup = ({
 
   if (error) {
     return (
-      <div className="flex w-full max-w-[420px] flex-col items-center gap-12 rounded-sm border-1 border-solid border-gray-200 p-24">
+      <div className="flex w-full flex-col items-center gap-12 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-24 shadow-xsmall mobile:p-20">
         {notice}
         <p
           role="alert"
-          className="break-keep text-center text-caption1r text-red-500"
+          className="break-keep text-center text-label1 font-regular text-negative"
         >
           {error.message}
         </p>
         {tokenInvalid ? (
-          <Button variant="white" onClick={onTokenInvalid}>
+          <Button
+            appearance="outlined"
+            color="primary"
+            onClick={onTokenInvalid}
+          >
             확인
           </Button>
         ) : (
           // 다시 받는 동안 버튼이 바뀌어야 눌렀다는 것을 알 수 있다
           <Button
-            variant="white"
+            appearance="outlined"
+            color="primary"
             onClick={() => refetch()}
             disabled={isFetching}
           >
@@ -106,9 +114,10 @@ const SurveyGiftPickup = ({
     return (
       <div
         role="status"
-        className="flex w-full max-w-[420px] flex-col items-center gap-8 rounded-sm border-1 border-solid border-main-600 bg-main-100 p-24"
+        className="flex w-full flex-col items-center gap-8 rounded-16 border-1 border-solid border-brand-primary bg-brand-subtle p-24"
       >
-        <p className="text-center text-h3b text-main-600">
+        <p className="flex items-center gap-6 text-center text-headline1 font-bold text-brand">
+          <Icon name="circleCheckFill" size={24} />
           직원확인이 완료되었습니다.
         </p>
       </div>
@@ -116,15 +125,15 @@ const SurveyGiftPickup = ({
   }
 
   return (
-    <div className="flex w-full max-w-[420px] flex-col items-center gap-16 rounded-sm border-1 border-solid border-gray-200 p-24">
+    <div className="flex w-full flex-col items-center gap-16 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-24 shadow-xsmall mobile:p-20">
       {notice}
-      <p className="break-keep text-center text-caption1r text-gray-500">
+      <p className="break-keep text-center text-label1 font-regular text-neutral-tertiary">
         수령할 때 운영위원에게 이 화면을 보여 주고 직원확인을 눌러 주세요.
       </p>
       {confirmError && (
         <p
           role="alert"
-          className="break-keep text-center text-caption1r text-red-500"
+          className="break-keep text-center text-label1 font-regular text-negative"
         >
           {confirmError} 다시 눌러 주세요.
         </p>
