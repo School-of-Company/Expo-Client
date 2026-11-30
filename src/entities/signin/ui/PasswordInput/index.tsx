@@ -1,9 +1,7 @@
 import Link from 'next/link';
-
 import { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { Eye, SelectedEye } from '@/shared/assets/icons';
 import { SignInData } from '@/shared/types/signin/type';
-import { Input } from '@/shared/ui';
+import { FormField, Icon, Input } from '@/shared/ui';
 
 interface PasswordInputProps {
   register: UseFormRegister<SignInData>;
@@ -18,36 +16,31 @@ const PasswordInput = ({
   passwordVisible,
   handlePasswordVisibilityToggle,
 }: PasswordInputProps) => (
-  <div className="space-y-8">
-    <p className="text-h3b text-black">비밀번호</p>
+  <FormField
+    label="비밀번호"
+    error={errors.password?.message}
+    trailing={
+      <Link
+        href="findPassword"
+        className="text-label2 font-medium text-neutral-tertiary hover:text-neutral-primary"
+      >
+        비밀번호 찾기
+      </Link>
+    }
+  >
     <Input
       {...register('password', {
         required: '비밀번호를 입력해주세요.',
       })}
+      autoComplete="current-password"
       placeholder="비밀번호를 입력해주세요."
       type={passwordVisible ? 'text' : 'password'}
       error={!!errors.password}
-      icon={
-        passwordVisible ? (
-          <SelectedEye aria-label="비밀번호 숨기기" />
-        ) : (
-          <Eye aria-label="비밀번호 보기" />
-        )
-      }
+      icon={<Icon name={passwordVisible ? 'eye' : 'eyeSlash'} size={20} />}
+      iconLabel={passwordVisible ? '비밀번호 숨기기' : '비밀번호 보기'}
       onIconClick={handlePasswordVisibilityToggle}
     />
-    <div className="flex items-center justify-between">
-      {errors.password && (
-        <p className="text-caption1r text-red-500">{errors.password.message}</p>
-      )}
-      <Link
-        href="findPassword"
-        className="ml-auto text-caption1b text-main-300"
-      >
-        비밀번호 찾기
-      </Link>
-    </div>
-  </div>
+  </FormField>
 );
 
 export default PasswordInput;

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -10,15 +11,17 @@ import {
   PhoneVerification,
 } from '@/entities/signup';
 
+import { Logo } from '@/shared/assets/brand';
 import { useTimer } from '@/shared/model';
 import { SignUpData } from '@/shared/types/signup/type';
-import { Button, DetailHeader } from '@/shared/ui';
+import { Button, IconButton } from '@/shared/ui';
 import { SignupError } from '../../api/postSignup';
 import { useCheckSmsCode } from '../../model/useCheckSmsCode';
 import { useSendSms } from '../../model/useSendSms';
 import { useSignup } from '../../model/useSignup';
 
 const SignUpForm = () => {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
@@ -91,36 +94,47 @@ const SignUpForm = () => {
   );
 
   return (
-    <form
-      className="space-y-[50px]"
-      onSubmit={handleSubmit(onSubmit)}
-      method="POST"
-    >
-      <DetailHeader textCenter={true} headerTitle="관리자 회원가입" />
-      <div className="space-y-20">
-        <NameInput register={register} errors={errors} />
-        <NicknameInput register={register} errors={errors} />
-        <EmailInput register={register} errors={errors} />
-        <PasswordInput register={register} errors={errors} watch={watch} />
-        <PhoneVerification
-          register={register}
-          errors={errors}
-          watch={watch}
-          isSmsSent={isSmsSent}
-          isSmsVerified={isSmsVerified}
-          isSendingSms={isSendingSms}
-          isCheckingCode={isCheckingCode}
-          timer={timer}
-          sendSms={handleSendSms}
-          checkSmsCode={handleCheckSmsCode}
-        />
+    <section className="relative flex flex-col gap-32 rounded-24 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-40 shadow-small mobile:p-24">
+      <IconButton
+        icon="chevronLeft"
+        label="뒤로 가기"
+        className="-mb-24 -ml-16 -mt-16 self-start mobile:-ml-8 mobile:-mt-8"
+        onClick={() => router.back()}
+      />
+      <div className="flex flex-col items-center gap-16 text-center">
+        <Logo className="h-32 w-auto" />
+        <h1 className="text-title3 font-bold text-neutral-primary">
+          관리자 회원가입
+        </h1>
       </div>
-      <div className="mt-[160px]">
-        <Button disabled={isPending || isSuccess} type="submit">
+      <form
+        className="flex flex-col gap-32"
+        onSubmit={handleSubmit(onSubmit)}
+        method="POST"
+      >
+        <div className="flex flex-col gap-20">
+          <NameInput register={register} errors={errors} />
+          <NicknameInput register={register} errors={errors} />
+          <EmailInput register={register} errors={errors} />
+          <PasswordInput register={register} errors={errors} watch={watch} />
+          <PhoneVerification
+            register={register}
+            errors={errors}
+            watch={watch}
+            isSmsSent={isSmsSent}
+            isSmsVerified={isSmsVerified}
+            isSendingSms={isSendingSms}
+            isCheckingCode={isCheckingCode}
+            timer={timer}
+            sendSms={handleSendSms}
+            checkSmsCode={handleCheckSmsCode}
+          />
+        </div>
+        <Button type="submit" loading={isPending} disabled={isSuccess}>
           확인
         </Button>
-      </div>
-    </form>
+      </form>
+    </section>
   );
 };
 

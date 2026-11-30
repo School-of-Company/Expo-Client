@@ -2,11 +2,11 @@ import { SignUpForm } from '@/features/auth/signup';
 
 const SignUpPage = () => {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center">
-      <div className="w-full max-w-[792px] p-16">
+    <main className="flex min-h-screen items-center justify-center bg-background-secondary px-20 py-40">
+      <div className="flex w-full max-w-[440px] flex-col gap-24">
         <SignUpForm />
       </div>
-    </div>
+    </main>
   );
 };
 
