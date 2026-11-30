@@ -25,7 +25,7 @@ const KstDateTimeInput = ({ value, onChange, label }: Props) => (
     value={toKstLocal(value)}
     onClick={openPicker}
     onChange={(e) => onChange(fromKstLocal(e.target.value))}
-    className="text-body4 w-full cursor-pointer rounded-sm border-1 border-solid border-gray-200 px-16 py-12 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
+    className="h-48 w-full cursor-pointer rounded-14 border-1 border-solid border-neutral-secondary bg-neutral-primary px-14 text-body2 font-regular text-neutral-primary transition-[border-color,box-shadow] duration-150 hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring focus:outline-none [&::-webkit-calendar-picker-indicator]:cursor-pointer"
   />
 );
 

@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { SearchIcon, XMark } from '@/shared/assets/svg';
+import { Icon } from '@/shared/ui';
 
 interface SearchInputProps {
   /** 접근성 이름. placeholder 는 입력하면 사라져 이름을 대신하지 않는다 */
@@ -49,11 +49,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   }, [isControlled, onChange, onClear]);
 
   return (
-    <div
-      className={`relative flex items-center ${className} rounded-sm border-1 border-solid border-gray-200`}
-    >
-      <div className="pointer-events-none absolute left-8 flex items-center">
-        <SearchIcon className="h-5 w-5 text-gray-400" />
+    <div className={`relative flex items-center ${className}`}>
+      <div className="pointer-events-none absolute left-12 flex items-center">
+        <Icon name="search" size={20} className="text-neutral-tertiary" />
       </div>
 
       <input
@@ -63,17 +61,21 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         onChange={handleChange}
         placeholder={placeholder}
         disabled={disabled}
-        className="w-full rounded-sm border border-gray-300 bg-white px-36 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500"
+        className="h-40 w-full rounded-12 border-1 border-solid border-neutral-secondary bg-neutral-primary pl-40 pr-40 text-label1 font-regular text-neutral-primary transition-[border-color,box-shadow] duration-150 placeholder:text-neutral-quaternary hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring focus:outline-none disabled:cursor-not-allowed disabled:bg-disable disabled:text-disable"
       />
 
       {inputValue && !disabled && (
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-0 flex h-[44px] w-[44px] items-center justify-center text-gray-400 transition-colors hover:text-gray-600"
+          className="absolute right-0 flex h-40 w-40 items-center justify-center"
           aria-label="검색어 지우기"
         >
-          <XMark className="h-5 w-5" />
+          <Icon
+            name="circleCloseFill"
+            size={20}
+            className="text-neutral-quaternary"
+          />
         </button>
       )}
     </div>

@@ -3,6 +3,8 @@ import React, { forwardRef } from 'react';
 import ReactDatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../../styles/datepicker-custom.css';
+import Icon from '../Icon';
+import IconButton from '../IconButton';
 
 interface SelectDateInputProps {
   value: Date | null | undefined;
@@ -24,22 +26,39 @@ interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const CustomInput = forwardRef<HTMLInputElement, CustomInputProps>(
   (
-    { value, onClick, placeholder, className, emptyCenter = false, disabled },
+    {
+      value,
+      onClick,
+      placeholder,
+      className,
+      emptyCenter = false,
+      disabled,
+      // 달력이 넘겨 주는 키보드 · 포커스 처리기는 그대로 input 에 붙인다
+      ...rest
+    },
     ref,
   ) => {
     const isEmpty = !value;
     const textAlignClass = emptyCenter && isEmpty ? 'text-center' : 'text-left';
 
     return (
-      <input
-        ref={ref}
-        value={value}
-        onClick={onClick}
-        placeholder={placeholder}
-        readOnly
-        disabled={disabled}
-        className={`text-body4 flex w-full rounded-sm border-1 border-solid border-gray-200 bg-transparent outline-none duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${textAlignClass} ${className}`}
-      />
+      <span className="relative flex w-full">
+        <input
+          {...rest}
+          ref={ref}
+          value={value}
+          onClick={onClick}
+          placeholder={placeholder}
+          readOnly
+          disabled={disabled}
+          className={`peer flex h-48 w-full cursor-pointer rounded-14 border-1 border-solid border-neutral-secondary bg-neutral-primary pl-14 pr-40 text-body2 font-regular text-neutral-primary outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-neutral-quaternary hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring disabled:cursor-not-allowed disabled:bg-disable disabled:text-disable ${textAlignClass} ${className}`}
+        />
+        <Icon
+          name="calendar"
+          size={20}
+          className="pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 text-neutral-tertiary peer-focus:text-brand peer-disabled:text-disable"
+        />
+      </span>
     );
   },
 );
@@ -50,7 +69,7 @@ const SelectDateInput = ({
   value,
   onChange,
   placeholder = '날짜를 선택해주세요',
-  inputClassName = 'px-16 py-12',
+  inputClassName = '',
   emptyCenter = false,
   portalId,
   disabled,
@@ -73,9 +92,56 @@ const SelectDateInput = ({
         locale={ko}
         portalId={portalId}
         disabled={disabled}
+        showPopperArrow={false}
+        popperPlacement="bottom-start"
+        renderCustomHeader={(header) => <CalendarHeader {...header} />}
       />
     </div>
   );
 };
+
+interface CalendarHeaderProps {
+  monthDate: Date;
+  decreaseMonth: () => void;
+  increaseMonth: () => void;
+  prevMonthButtonDisabled: boolean;
+  nextMonthButtonDisabled: boolean;
+}
+
+/** 달력 머리: '2026년 11월' + 이전 · 다음 달 버튼 */
+const CalendarHeader = ({
+  monthDate,
+  decreaseMonth,
+  increaseMonth,
+  prevMonthButtonDisabled,
+  nextMonthButtonDisabled,
+}: CalendarHeaderProps) => (
+  <div className="flex items-center justify-between gap-8 pl-8">
+    <p
+      aria-live="polite"
+      className="text-headline1 font-bold text-neutral-primary"
+    >
+      {monthDate.getFullYear()}년 {monthDate.getMonth() + 1}월
+    </p>
+    <div className="flex items-center gap-2">
+      <IconButton
+        icon="chevronLeft"
+        label="이전 달"
+        size="medium"
+        tone="subtle"
+        onClick={decreaseMonth}
+        disabled={prevMonthButtonDisabled}
+      />
+      <IconButton
+        icon="chevronRight"
+        label="다음 달"
+        size="medium"
+        tone="subtle"
+        onClick={increaseMonth}
+        disabled={nextMonthButtonDisabled}
+      />
+    </div>
+  </div>
+);
 
 export default SelectDateInput;

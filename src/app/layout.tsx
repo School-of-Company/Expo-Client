@@ -4,6 +4,7 @@ import TanstackProviders from '@/shared/libs/TanstackProviders';
 import ThirdPartyScripts from '@/shared/libs/ThirdPartyScripts';
 import ToastProvider from '@/shared/libs/ToastProvider';
 import { pretendard } from '@/shared/styles/fonts';
+import { ConfirmDialogHost } from '@/shared/ui/ConfirmDialog';
 import StopModal from '@/shared/ui/StopModal';
 import type { Metadata } from 'next';
 
@@ -28,6 +29,7 @@ export default function RootLayout({
             <ThirdPartyScripts />
             {process.env.NEXT_PUBLIC_STOP === '1' ? <StopModal /> : null}
             {children}
+            <ConfirmDialogHost />
           </ToastProvider>
         </TanstackProviders>
       </body>

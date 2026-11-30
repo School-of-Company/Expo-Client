@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-
-import { ArrowLeft } from '@/shared/assets/icons';
+import IconButton from '../IconButton';
 
 interface Props {
   textCenter?: boolean;
@@ -12,6 +11,7 @@ interface Props {
   className?: string;
 }
 
+/** 뒤로 가기 + 화면 제목 (Title 3 · 모바일 Headline 1) */
 const DetailHeader = ({
   textCenter = false,
   headerTitle,
@@ -21,23 +21,20 @@ const DetailHeader = ({
   const router = useRouter();
 
   return (
-    <div className={`flex items-center ${className}`}>
-      {/* 키보드로도 누를 수 있게 버튼으로 두고, 아이콘 크기는 그대로 누르는 영역만 44px 로 넓힌다 */}
-      <button
-        type="button"
-        aria-label="뒤로 가기"
-        className="-m-6 flex h-[44px] w-[44px] flex-none items-center justify-center"
+    <div className={`relative flex items-center gap-4 ${className}`}>
+      <IconButton
+        icon="chevronLeft"
+        label="뒤로 가기"
+        className="-ml-8"
         onClick={onBack ?? (() => router.back())}
-      >
-        <ArrowLeft size={32} />
-      </button>
-      <p
-        className={`flex-grow text-h2r text-black mobile:text-body1r ${
-          textCenter ? 'text-center' : ''
+      />
+      <h1
+        className={`min-w-0 flex-1 truncate text-title3 font-bold text-neutral-primary mobile:text-headline1 mobile:font-bold ${
+          textCenter ? 'pr-40 text-center' : ''
         }`}
       >
         {headerTitle}
-      </p>
+      </h1>
     </div>
   );
 };
