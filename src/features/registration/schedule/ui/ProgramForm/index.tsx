@@ -130,7 +130,7 @@ const ProgramForm = ({
   const canTogglePolicy = !program?.policy;
 
   return (
-    <div className="space-y-[20px] rounded-sm border-1 border-solid border-gray-200 px-30 py-20 mobile:px-16">
+    <div className="space-y-20 rounded-sm border-1 border-solid border-gray-200 px-30 py-20 mobile:px-16">
       <p className="text-body1b text-black">
         {program ? `${program.title} 수정` : '새 프로그램'}
       </p>
@@ -140,10 +140,10 @@ const ProgramForm = ({
           덮어씁니다.
         </p>
       )}
-      <div className="grid grid-cols-4 gap-16 mobile:grid-cols-1 tablet:grid-cols-2">
+      <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:grid-cols-1">
         <Field label="구분">
           {program ? (
-            <p className="flex h-[48px] items-center text-body2r text-black">
+            <p className="flex h-48 items-center text-body2r text-black">
               {PROGRAM_TYPE_LABEL[form.programType]}
             </p>
           ) : (
