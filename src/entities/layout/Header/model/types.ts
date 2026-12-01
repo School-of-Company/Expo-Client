@@ -1,7 +1,7 @@
-import { FC } from 'react';
+import type { IconName } from '@/shared/ui';
 
 export interface NavItem {
   href: string;
-  icon: FC<{ fill: string }>;
+  icon: IconName;
   label: string;
 }

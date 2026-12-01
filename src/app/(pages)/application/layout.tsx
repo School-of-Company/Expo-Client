@@ -15,7 +15,7 @@ export default function ApplicationLayout({
   return (
     <>
       {id && (
-        <div className="mx-auto flex w-full max-w-[816px] justify-end px-16 pt-12 empty:hidden">
+        <div className="mx-auto flex w-full max-w-[640px] justify-end px-20 pt-12 empty:hidden">
           <Suspense>
             <ParticipantLogoutButton expoId={id} />
           </Suspense>
