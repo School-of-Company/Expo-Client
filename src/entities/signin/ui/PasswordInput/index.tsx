@@ -22,7 +22,7 @@ const PasswordInput = ({
     trailing={
       <Link
         href="findPassword"
-        className="text-label2 font-medium text-neutral-tertiary hover:text-neutral-primary"
+        className="rounded-4 text-label2 font-medium text-neutral-tertiary hover:text-neutral-primary focus-visible:shadow-ring"
       >
         비밀번호 찾기
       </Link>

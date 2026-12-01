@@ -29,7 +29,12 @@ const SessionNotice = ({
       </div>
       <Link
         href={`/phone-verification?expoId=${encodeURIComponent(expoId)}&redirect=${encodeURIComponent(redirect)}`}
-        className={buttonStyles({ size: 'medium', fullWidth: false })}
+        className={buttonStyles({
+          size: 'medium',
+          appearance: 'solid',
+          color: 'primary',
+          fullWidth: false,
+        })}
       >
         {issue === 'expired' ? '다시 인증하기' : '본인 인증하기'}
       </Link>

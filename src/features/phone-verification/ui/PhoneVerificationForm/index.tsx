@@ -173,12 +173,19 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
               size="medium"
               appearance="outlined"
               color="assistive"
+              fullWidth={false}
+              className="flex-1"
               onClick={() => logoutSession()}
               disabled={isLoggingOut}
             >
               다른 번호로 인증
             </Button>
-            <Button size="medium" onClick={handleContinue}>
+            <Button
+              size="medium"
+              fullWidth={false}
+              className="flex-1"
+              onClick={handleContinue}
+            >
               계속하기
             </Button>
           </div>
@@ -199,6 +206,7 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
                 )}
                 type="tel"
                 inputMode="numeric"
+                autoComplete="tel"
                 placeholder="연락처는 - 빼고 입력해주세요"
                 disabled={isSmsVerified}
                 error={!!errors.phoneNumber}

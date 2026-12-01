@@ -79,6 +79,7 @@ const PhoneVerification = ({
             type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
+            aria-label="인증 번호"
             placeholder="인증 번호 입력"
             disabled={!isSmsSent || isSmsVerified}
             error={!!errors.code}

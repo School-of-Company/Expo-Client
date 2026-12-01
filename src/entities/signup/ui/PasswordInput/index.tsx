@@ -49,6 +49,7 @@ const PasswordInput = ({ register, errors, watch }: PasswordInputProps) => {
           })}
           type={checkPasswordVisible ? 'text' : 'password'}
           autoComplete="new-password"
+          aria-label="비밀번호 확인"
           placeholder="비밀번호를 다시 입력해주세요."
           error={!!errors.checkPassword}
           icon={

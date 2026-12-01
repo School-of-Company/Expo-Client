@@ -6,7 +6,7 @@ const SignupPrompt = () => {
       아직 관리자 계정이 없나요?
       <Link
         href="/signup"
-        className="font-bold text-brand underline-offset-4 hover:underline"
+        className="rounded-4 font-bold text-brand underline-offset-4 hover:underline focus-visible:shadow-ring"
       >
         회원가입
       </Link>
