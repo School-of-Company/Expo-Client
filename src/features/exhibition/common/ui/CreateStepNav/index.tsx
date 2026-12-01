@@ -36,7 +36,7 @@ const CreateStepNav = ({
   }, [step]);
 
   return (
-    <div className="flex flex-col gap-8 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-8 mobile:flex-col mobile:items-stretch tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4">
+    <div className="flex flex-col gap-8 rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary p-8 tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4 mobile:flex-col mobile:items-stretch">
       <ol
         ref={listRef}
         aria-label="박람회 생성 단계"
@@ -89,7 +89,7 @@ const CreateStepNav = ({
         })}
       </ol>
       {footer && (
-        <div className="border-t-1 border-solid border-neutral-tertiary px-8 pt-8 mobile:border-l-0 mobile:border-t-1 mobile:pl-8 mobile:pt-8 tablet:shrink-0 tablet:border-l-1 tablet:border-t-0 tablet:pl-8 tablet:pt-0">
+        <div className="border-t-1 border-solid border-neutral-tertiary px-8 pt-8 tablet:shrink-0 tablet:border-l-1 tablet:border-t-0 tablet:pl-8 tablet:pt-0 mobile:border-l-0 mobile:border-t-1 mobile:pl-8 mobile:pt-8">
           {footer}
         </div>
       )}
