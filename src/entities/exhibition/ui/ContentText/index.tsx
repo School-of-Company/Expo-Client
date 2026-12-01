@@ -14,13 +14,17 @@ const ContentText = ({ title, content }: Props) => {
   const [isExpandable, setIsExpandable] = useState(false);
   const contentRef = useRef<HTMLParagraphElement>(null);
 
+  // 폭이 바뀌면(창 크기 · 화면 회전) 다섯 줄을 넘는지 다시 잰다. 펼친 동안은 잘리지 않아 잴 수 없으므로 그대로 둔다
   useEffect(() => {
-    if (contentRef.current) {
-      setIsExpandable(
-        contentRef.current.scrollHeight > contentRef.current.clientHeight + 1,
-      );
-    }
-  }, [content]);
+    const element = contentRef.current;
+    if (!element || show) return undefined;
+    const measure = () =>
+      setIsExpandable(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [content, show]);
 
   return (
     <div className="flex flex-col gap-16">

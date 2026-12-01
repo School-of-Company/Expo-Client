@@ -54,21 +54,27 @@ const FormStatus = ({
     ? createdNames(REGISTRATION_FORM_ITEMS, status)
     : null;
   const surveys = status ? createdNames(SURVEY_ITEMS, status) : null;
+  // 불러오는 중이거나 못 불러온 칸도 자리를 지켜 칸이 옮겨 다니지 않게 한다
   const items = [
-    registration && {
+    {
       label: '등록 폼',
-      value: registration.length ? registration.join('·') : '없음',
+      value: registration
+        ? registration.length
+          ? registration.join('·')
+          : '없음'
+        : '–',
     },
-    programFormCount === null
-      ? { label: '프로그램 폼', value: '확인 실패' }
-      : programFormCount !== undefined && {
-          label: '프로그램 폼',
-          value: `${programFormCount}개`,
-        },
-    surveys && { label: '설문', value: `${surveys.length}개` },
-  ].filter((item): item is { label: string; value: string } => Boolean(item));
-
-  if (!items.length) return null;
+    {
+      label: '프로그램 폼',
+      value:
+        programFormCount === null
+          ? '확인 실패'
+          : programFormCount === undefined
+            ? '–'
+            : `${programFormCount}개`,
+    },
+    { label: '설문', value: surveys ? `${surveys.length}개` : '–' },
+  ];
 
   return (
     <dl className="grid grid-cols-3 border-t-1 border-solid border-neutral-tertiary">
@@ -98,7 +104,7 @@ const getPeriodStatus = (startedDay: string, finishedDay: string) => {
   const today = new Date().toLocaleDateString('sv-SE');
   if (today < startedDay) return { label: '예정', tone: 'cautionary' } as const;
   if (today > finishedDay) return { label: '종료', tone: 'neutral' } as const;
-  return { label: '진행 중', tone: 'positive' } as const;
+  return { label: '진행 중', tone: 'brand' } as const;
 };
 
 const ExpoListItem = ({
@@ -123,7 +129,7 @@ const ExpoListItem = ({
   return (
     <Link
       href={`/admin/exhibition/detail/${id}`}
-      className="group flex w-full flex-col overflow-hidden rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary transition-shadow duration-200 hover:shadow-medium focus-visible:shadow-ring"
+      className="interaction-press group flex w-full flex-col overflow-hidden rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary transition-shadow duration-200 hover:shadow-medium focus-visible:shadow-ring"
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-secondary">
         <Image

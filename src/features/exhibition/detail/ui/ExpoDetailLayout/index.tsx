@@ -24,6 +24,8 @@ interface ExpoDetailLayoutProps {
     essential: ExpoTrainingDetail[];
     choice: ExpoTrainingDetail[];
   };
+  /** 박람회를 수정할 수 있는 역할인지. 아니면 '박람회 수정에서' 안내를 빼다 */
+  canEdit?: boolean;
 }
 
 /** 박람회 상세 본문: 표지 · 소개 · 프로그램 · 장소 카드 */
@@ -31,6 +33,7 @@ const ExpoDetailLayout = ({
   expoDetail,
   expoStandard,
   expoTraining,
+  canEdit = true,
 }: ExpoDetailLayoutProps) => {
   // 주소 형식이 맞아도 불러오지 못하면(권한·삭제 등) 기본 이미지로 바꾼다
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -87,7 +90,11 @@ const ExpoDetailLayout = ({
           <EmptyState
             icon="calendar"
             title="등록된 프로그램이 없어요"
-            description="박람회 수정에서 프로그램과 연수 회차를 추가할 수 있어요."
+            description={
+              canEdit
+                ? '박람회 수정에서 프로그램과 연수 회차를 추가할 수 있어요.'
+                : undefined
+            }
             className="py-32"
           />
         )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Badge, TextButton } from '@/shared/ui';
+import { TextButton } from '@/shared/ui';
 import { formatKoreanDateRange } from '../../lib/formatKoreanDateRange';
 
 interface ExpoStandard {
@@ -29,7 +29,9 @@ const ContentListText = ({ data, title }: Props) => {
     <div className="flex flex-col gap-8">
       <div className="flex items-center gap-8">
         <h3 className="text-body1 font-bold text-neutral-primary">{title}</h3>
-        <Badge size="xsmall">{validData.length}</Badge>
+        <span className="text-label1 font-medium text-neutral-tertiary">
+          {validData.length}개
+        </span>
       </div>
       <ul className="flex flex-col divide-y-1 divide-solid divide-neutral-tertiary rounded-12 border-1 border-solid border-neutral-tertiary">
         {shown.map((item, index) => (
