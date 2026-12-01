@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
 import { useDeleteUserAccount } from '@/features/admin';
 import { useLogout } from '@/features/auth/logout';
 import { AdminData } from '@/shared/types/admin/type';
-import { Card, Icon, IconButton } from '@/shared/ui';
+import { Card, Icon, Menu } from '@/shared/ui';
 
 const ProfileInfo = ({ label, value }: { label: string; value: string }) => (
   <div className="flex min-w-0 flex-col gap-4 mobile:flex-row mobile:items-center mobile:gap-12">
@@ -27,12 +26,6 @@ const AdminProfile = ({ data }: { data: AdminData }) => {
     isSuccess: isDeleteSuccess,
   } = useDeleteUserAccount();
 
-  const [isToggleLogout, setIsToggleLogout] = useState(false);
-
-  const handleLogoutClick = () => {
-    setIsToggleLogout((prev) => !prev);
-  };
-
   return (
     <Card
       aria-label="내 계정"
@@ -46,36 +39,27 @@ const AdminProfile = ({ data }: { data: AdminData }) => {
         <ProfileInfo label="아이디" value={data.nickname} />
         <ProfileInfo label="이메일" value={data.email} />
       </dl>
-      <div className="relative shrink-0 mobile:self-start">
-        <IconButton
+      <div className="shrink-0 mobile:self-start">
+        <Menu
           icon="logout"
           label="로그아웃 · 회원탈퇴 메뉴"
-          aria-expanded={isToggleLogout}
-          onClick={handleLogoutClick}
           className="-mr-8"
+          items={[
+            {
+              label: '로그아웃',
+              icon: 'logout',
+              onSelect: () => logout(),
+              disabled: isLogoutPending || isLogoutSuccess,
+            },
+            {
+              label: '회원탈퇴',
+              icon: 'person',
+              tone: 'negative',
+              onSelect: () => deleteAccount(),
+              disabled: isDeletePending || isDeleteSuccess,
+            },
+          ]}
         />
-        {isToggleLogout && (
-          <div className="absolute right-0 top-44 z-[5] flex w-[140px] flex-col gap-2 rounded-12 border-1 border-solid border-neutral-tertiary bg-elevated-primary p-6 shadow-medium">
-            <button
-              type="button"
-              onClick={() => logout()}
-              disabled={isLogoutPending || isLogoutSuccess}
-              className="interaction flex min-h-40 w-full items-center gap-8 rounded-8 px-12 text-label1 font-medium text-neutral-primary disabled:text-disable"
-            >
-              <Icon name="logout" size={18} className="text-neutral-tertiary" />
-              로그아웃
-            </button>
-            <button
-              type="button"
-              onClick={() => deleteAccount()}
-              disabled={isDeletePending || isDeleteSuccess}
-              className="interaction-press flex min-h-40 w-full items-center gap-8 rounded-8 px-12 text-label1 font-medium text-negative hover:bg-negative disabled:text-disable"
-            >
-              <Icon name="person" size={18} />
-              회원탈퇴
-            </button>
-          </div>
-        )}
       </div>
     </Card>
   );
