@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useModalDialog } from '@/shared/model';
+import { Portal } from '@/shared/ui';
 
 interface Props {
   children: React.ReactNode;
@@ -17,21 +18,20 @@ const ModalLayout = ({ children, label, onClose, canClose }: Props) => {
   const dialogRef = useModalDialog({ onClose, canClose });
 
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-        className="flex max-h-full w-full justify-center outline-none"
-      >
-        {children}
+    <Portal>
+      <div className="fixed inset-0 z-10 flex items-center justify-center bg-dimmer px-20">
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={label}
+          tabIndex={-1}
+          className="flex max-h-full w-full justify-center outline-none"
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </Portal>
   );
 };
 

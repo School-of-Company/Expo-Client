@@ -38,7 +38,7 @@ const GuidePage = () => {
 
       <main className="flex justify-center px-16 pb-100 pt-48 mobile:pt-0">
         <div className="flex w-full max-w-[1200px] gap-48 mobile:flex-col mobile:gap-24">
-          <aside className="w-[200px] shrink-0 mobile:sticky mobile:top-72 mobile:z-[5] mobile:w-auto">
+          <aside className="w-[200px] shrink-0 mobile:sticky mobile:top-[57px] mobile:z-[5] mobile:w-auto">
             <GuideToc />
           </aside>
 
