@@ -7,7 +7,7 @@ import {
   StaffInviteSection,
 } from '@/features/exhibition/members';
 import { EXPO_FORBIDDEN_MESSAGE } from '@/shared/libs/http/apiError';
-import { DetailHeader } from '@/shared/ui';
+import { Card, EmptyState, PageHeader, PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
 
 /** 운영진 초대·역할 변경과 스태프 링크 발급·회수(OWNER·최고 관리자 전용). 실제 차단은 서버가 한다 */
@@ -18,33 +18,28 @@ const ExhibitionMembersPage = ({ id }: { id: string }) => {
   const isForbidden = myRole !== null && !canManageMembers;
 
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
-      <div className="flex flex-1 flex-col items-center gap-30 p-16">
-        <div className="w-full max-w-[800px]">
-          <DetailHeader
-            className="gap-12"
-            headerTitle="운영진"
-            onBack={() =>
-              router.push(`/admin/exhibition/detail/${encodeURIComponent(id)}`)
-            }
+    <PageLayout header={<Header />} width="narrow">
+      <PageHeader
+        back={() =>
+          router.push(`/admin/exhibition/detail/${encodeURIComponent(id)}`)
+        }
+        title="운영진"
+      />
+      {isForbidden ? (
+        <Card role="alert">
+          <EmptyState
+            icon="lock"
+            title={EXPO_FORBIDDEN_MESSAGE}
+            description="운영진과 스태프 링크는 소유자만 관리합니다."
           />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-40 mobile:gap-32">
+          <ExpoMemberSection expoId={id} />
+          <StaffInviteSection expoId={id} />
         </div>
-        {isForbidden ? (
-          <p
-            role="alert"
-            className="break-keep py-40 text-center text-body2r text-gray-500"
-          >
-            {EXPO_FORBIDDEN_MESSAGE} 운영진과 스태프 링크는 소유자만 관리합니다.
-          </p>
-        ) : (
-          <div className="flex w-full max-w-[800px] flex-col gap-48">
-            <ExpoMemberSection expoId={id} />
-            <StaffInviteSection expoId={id} />
-          </div>
-        )}
-      </div>
-    </div>
+      )}
+    </PageLayout>
   );
 };
 

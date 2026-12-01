@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ToggleButton } from '@/shared/ui';
+import { Badge, Icon, TextButton, ToggleButton } from '@/shared/ui';
 import {
   ExpoFeature,
   FeatureReadinessStatus,
@@ -16,11 +16,14 @@ const READINESS_LABEL: Record<FeatureReadinessStatus, string> = {
   UNKNOWN: '확인하지 못함',
 };
 
-const READINESS_CLASS: Record<FeatureReadinessStatus, string> = {
-  READY: 'border-main-600 text-main-600',
-  NEEDS_SETUP: 'border-error text-error',
-  UNAVAILABLE: 'border-gray-400 text-gray-500',
-  UNKNOWN: 'border-gray-400 text-gray-500',
+const READINESS_TONE: Record<
+  FeatureReadinessStatus,
+  'positive' | 'negative' | 'neutral'
+> = {
+  READY: 'positive',
+  NEEDS_SETUP: 'negative',
+  UNAVAILABLE: 'neutral',
+  UNKNOWN: 'neutral',
 };
 
 const RECRUITMENT_LABEL: Record<ProgramRecruitmentPhase, string> = {
@@ -72,26 +75,30 @@ const FeatureRow = ({
       : '꺼짐';
 
   return (
-    <li className="flex flex-col gap-12 border-b-1 border-solid border-gray-100 py-16 last:border-b-0">
+    <li className="flex flex-col gap-12 px-20 py-16">
       <div className="flex items-start justify-between gap-12">
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-8">
-            <h3 className="text-body1b text-black">{feature.label}</h3>
+            <h3 className="text-body1 font-bold text-neutral-primary">
+              {feature.label}
+            </h3>
             {pending && (
-              <span className="rounded-sm border-1 border-solid border-gray-300 px-8 py-2 text-caption1r text-gray-700">
+              <Badge tone="cautionary" size="xsmall">
                 {pending === 'auto' ? '함께 켜짐 · 저장 전' : '저장 전'}
-              </span>
+              </Badge>
             )}
           </div>
           {feature.description && (
-            <p className="break-keep text-caption1r text-gray-500">
+            <p className="break-keep text-label1 font-regular text-neutral-tertiary">
               {feature.description}
             </p>
           )}
           <p
             id={statusId}
-            className={`break-keep text-caption1r ${
-              configured && !effective ? 'text-error' : 'text-gray-600'
+            className={`break-keep text-label1 font-regular ${
+              configured && !effective
+                ? 'text-negative'
+                : 'text-neutral-secondary'
             }`}
           >
             {status}
@@ -106,34 +113,28 @@ const FeatureRow = ({
         />
       </div>
 
-      <div className="flex flex-col gap-6 rounded-sm bg-gray-100 px-12 py-10">
+      <div className="flex flex-col gap-6 rounded-12 bg-neutral-secondary px-16 py-12">
         <div className="flex flex-wrap items-center gap-8">
-          <span className="text-caption1r text-gray-500">
+          <span className="text-label2 font-regular text-neutral-tertiary">
             준비 상태(저장된 설정 기준)
           </span>
-          <span
-            className={`rounded-sm border-1 border-solid px-8 py-2 text-caption1b ${READINESS_CLASS[readiness.status]}`}
-          >
+          <Badge tone={READINESS_TONE[readiness.status]} size="xsmall">
             {READINESS_LABEL[readiness.status]}
-          </span>
+          </Badge>
           {programReadiness && (
-            <span className="text-caption1r text-gray-600">
+            <span className="text-label2 font-regular text-neutral-secondary">
               준비된 회차 {programReadiness.readySessions}/
               {programReadiness.totalSessions}
             </span>
           )}
           {readiness.status === 'UNKNOWN' && (
-            <button
-              type="button"
-              className="text-caption1r text-main-600 underline"
-              onClick={onRetryReadiness}
-            >
+            <TextButton size="small" onClick={onRetryReadiness}>
               다시 확인
-            </button>
+            </TextButton>
           )}
         </div>
         {readiness.reasons.length > 0 && (
-          <ul className="list-disc pl-16 text-caption1r text-gray-600">
+          <ul className="list-disc pl-16 text-label1 font-regular text-neutral-secondary">
             {readiness.reasons.map((reason) => (
               <li key={reason.code} className="break-keep">
                 {reason.message}
@@ -142,8 +143,8 @@ const FeatureRow = ({
           </ul>
         )}
         {notReadySessions.length > 0 && (
-          <details className="text-caption1r text-gray-600">
-            <summary className="cursor-pointer">
+          <details className="text-label1 font-regular text-neutral-secondary">
+            <summary className="cursor-pointer font-medium">
               준비되지 않은 회차 {notReadySessions.length}개 보기
             </summary>
             <ul className="mt-6 flex flex-col gap-4 pl-16">
@@ -159,14 +160,17 @@ const FeatureRow = ({
           </details>
         )}
         {note && (
-          <p className="break-keep text-caption1r text-gray-500">{note}</p>
+          <p className="break-keep text-label1 font-regular text-neutral-tertiary">
+            {note}
+          </p>
         )}
         {link && (
           <Link
             href={link.href}
-            className="w-fit text-caption1b text-main-600 underline"
+            className="inline-flex h-28 w-fit items-center gap-4 rounded-8 text-label1 font-bold text-brand transition-opacity duration-150 hover:opacity-70 focus-visible:shadow-ring active:opacity-50"
           >
             {link.label} 바로가기
+            <Icon name="chevronRightSmall" size={16} />
           </Link>
         )}
       </div>
