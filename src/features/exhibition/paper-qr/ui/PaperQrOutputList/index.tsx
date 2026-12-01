@@ -171,7 +171,7 @@ const PaperQrOutputList = ({
         </p>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-12 mobile:!grid-cols-1 tablet:grid-cols-2">
+          <div className="grid grid-cols-3 gap-12 tablet:grid-cols-2 mobile:!grid-cols-1">
             {tickets}
           </div>
           {total > PREVIEW_LIMIT && (

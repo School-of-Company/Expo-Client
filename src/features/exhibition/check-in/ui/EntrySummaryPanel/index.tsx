@@ -78,7 +78,7 @@ const Item = ({
 
 // 응답에 필드가 빠져 와도 렌더가 멈추지 않도록 기본값을 둔다
 const SummaryItems = ({ summary }: { summary: EntrySummary }) => (
-  <div className="grid grid-cols-4 gap-12 mobile:grid-cols-2 tablet:grid-cols-3">
+  <div className="grid grid-cols-4 gap-12 tablet:grid-cols-3 mobile:grid-cols-2">
     <Item label="입장 합계" value={summary.totals?.entered ?? 0} />
     <Item label="퇴장" value={summary.totals?.exited ?? 0} />
     {/* 체류 값이 빠져 오면 실제 0명으로 오인하지 않도록 0 대신 '-'로 둔다 */}

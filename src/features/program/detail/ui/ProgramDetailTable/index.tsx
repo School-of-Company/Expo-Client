@@ -96,7 +96,7 @@ const ProgramDetailTable = ({
           }
         />
         <div className="flex flex-col gap-24">
-          <section className="grid grid-cols-2 gap-24 mobile:gap-16 tablet:grid-cols-1">
+          <section className="grid grid-cols-2 gap-24 tablet:grid-cols-1 mobile:gap-16">
             <ProgramScanPanel onScan={submitScan} />
             <ProgramScanResultCard
               result={lastResult}

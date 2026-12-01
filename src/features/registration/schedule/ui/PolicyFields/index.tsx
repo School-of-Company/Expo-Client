@@ -43,7 +43,7 @@ export const Field = ({
 }) => {
   const labelId = useId();
   return (
-    <div className="space-y-[10px]">
+    <div className="space-y-10">
       <FieldLabel id={labelId}>{label}</FieldLabel>
       <InputLabelContext.Provider value={labelId}>
         {children}
@@ -79,7 +79,7 @@ const PolicyFields = ({
     });
 
   return (
-    <div className="space-y-[20px]">
+    <div className="space-y-20">
       <Field label="프로그램 폼">
         <ProgramFormPicker
           expoId={expoId}
@@ -102,7 +102,7 @@ const PolicyFields = ({
           같은 묶음의 회차 중에서는 하나만 신청할 수 있습니다.
         </p>
       </Field>
-      <div className="grid grid-cols-4 gap-16 mobile:grid-cols-1 tablet:grid-cols-2">
+      <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:grid-cols-1">
         <Field label="사전 접수 정원">
           <Input
             type="number"
@@ -126,7 +126,7 @@ const PolicyFields = ({
           />
         </Field>
         <Field label="총정원">
-          <p className="flex h-[48px] items-center">{totals.capacity}명</p>
+          <p className="flex h-48 items-center">{totals.capacity}명</p>
         </Field>
         <Field label="대기 정원">
           <Input
@@ -140,7 +140,7 @@ const PolicyFields = ({
           />
         </Field>
         <Field label="모집 마감">
-          <div className="flex h-[48px] items-center">
+          <div className="flex h-48 items-center">
             <ToggleButton
               value={value.closed}
               onChange={(closed) => onChange({ closed })}
@@ -179,7 +179,7 @@ const PolicyFields = ({
       {value.waitingCapacity > 0 && (
         <div className="grid grid-cols-2 gap-16 mobile:grid-cols-1">
           <Field label="대기 자동 승급">
-            <div className="flex h-[48px] items-center">
+            <div className="flex h-48 items-center">
               <ToggleButton
                 value={value.autoPromotionEnabled}
                 onChange={(autoPromotionEnabled) =>
@@ -252,7 +252,7 @@ const PolicyFields = ({
         </div>
       </Field>
       <Field label="초등 1~3학년 보호자 동반 필수">
-        <div className="flex h-[48px] items-center">
+        <div className="flex h-48 items-center">
           <ToggleButton
             value={value.guardianPolicy !== null}
             onChange={(on) =>
@@ -264,7 +264,7 @@ const PolicyFields = ({
         </div>
       </Field>
       {guardian && (
-        <div className="space-y-[12px]">
+        <div className="space-y-12">
           <p className="break-keep text-caption1r text-gray-500">
             학년은 학생이 폼에 입력한 답변으로만 판정합니다. 문항 제목·선택지
             라벨이 아니라 폼의 문항 ID와 선택지 키(jsonData)를 입력하세요. 이
