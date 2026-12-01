@@ -158,7 +158,7 @@ const ExpoMemberSection = ({ expoId }: { expoId: string }) => {
                 <p className="min-w-0 flex-1 truncate text-body2 font-medium text-neutral-primary">
                   관리자 {member.adminId}
                 </p>
-                <div className="w-[140px] shrink-0">
+                <div className="w-[140px] shrink-0 mobile:w-[112px]">
                   <RoleSelect
                     size="medium"
                     label={`관리자 ${member.adminId} 역할`}

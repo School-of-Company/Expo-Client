@@ -118,6 +118,9 @@ const Menu = ({
                   disabled={item.disabled}
                   onClick={() => {
                     close();
+                    // 목록이 사라지기 전에 포커스를 트리거로 옮긴다. 이 동작이 확인 대화상자를 열면
+                    // 대화상자는 지금 포커스를 기억했다가 닫힐 때 돌려주는데, 사라진 항목이면 갈 곳이 없다
+                    triggerRef.current?.focus();
                     item.onSelect();
                   }}
                   className={`interaction flex h-40 w-full items-center gap-8 rounded-8 px-10 text-left text-label1 font-medium focus-visible:shadow-ring disabled:cursor-not-allowed disabled:text-disable ${

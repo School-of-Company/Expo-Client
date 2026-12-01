@@ -202,6 +202,7 @@ const StaffInviteSection = ({ expoId }: { expoId: string }) => {
           >
             <KstDateTimeInput
               label="스태프 링크 만료 시각"
+              error={!!expiresAt && !isFuture}
               value={expiresAt}
               onChange={setExpiresAt}
             />
