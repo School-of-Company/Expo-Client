@@ -96,7 +96,7 @@ const ExpoListContainer = () => {
       )}
 
       {(isLoading || !!expoList?.length) && (
-        <ul className="grid grid-cols-3 gap-20 mobile:grid-cols-1 mobile:gap-16 tablet:grid-cols-2">
+        <ul className="grid grid-cols-3 gap-20 tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-16">
           {isLoading ? (
             <ListSkeleton />
           ) : (
