@@ -97,7 +97,7 @@ const refreshLocally = async (
 
   const request = refreshAccessToken(refreshToken);
   localRefreshes.set(id, request);
-  // 일시 장애(reject)는 바로 지워 다음 요청이 다시 시도하게 한다
+  // 무효 토큰(null)은 다시 보내도 401 이라 성공 결과처럼 잠깐 두고, 일시 장애(reject)는 바로 지워 다시 시도하게 한다
   request.then(
     () => setTimeout(() => localRefreshes.delete(id), RESULT_TTL_SEC * 1000),
     () => localRefreshes.delete(id),
