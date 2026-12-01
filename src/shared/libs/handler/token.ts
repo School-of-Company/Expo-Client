@@ -78,6 +78,29 @@ const waitForResult = async (
   throw new RefreshUnavailableError();
 };
 
+// Redis 를 못 쓸 때의 대체 경로. 같은 서버 프로세스 안에서만 같은 토큰의 재발급을 하나로 묶는다
+const localInFlight = new Map<string, Promise<RefreshTokenResult | null>>();
+
+const refreshLocally = async (
+  id: string,
+  refreshToken: string,
+): Promise<RefreshTokenResult | null> => {
+  const pending = localInFlight.get(id);
+  if (pending) {
+    const result = await pending;
+    return result && applyCookies(result);
+  }
+
+  const request = refreshAccessToken(refreshToken);
+  localInFlight.set(id, request);
+  // 일시 장애(reject)는 바로 지워 다음 요청이 다시 시도하게 한다
+  request.then(
+    () => setTimeout(() => localInFlight.delete(id), RESULT_TTL_SEC * 1000),
+    () => localInFlight.delete(id),
+  );
+  return request;
+};
+
 /**
  * 같은 refresh token 으로 동시에 들어온 재발급을 한 번만 서버에 보낸다.
  * 서버는 재발급하면 이전 refresh token 을 무효로 하므로, 두 번 보내면 두 번째가 실패한다.
@@ -98,8 +121,8 @@ export async function performTokenRefresh(
     acquired =
       (await redis.set(lockKey, owner, 'PX', LOCK_TTL_MS, 'NX')) === 'OK';
   } catch {
-    // Redis 장애로 로그아웃되지 않도록 동시 요청 보호 없이 바로 재발급한다
-    return refreshAccessToken(refreshToken);
+    // Redis 장애로 로그아웃되지 않도록 이 프로세스 안에서만 묶어 재발급한다
+    return refreshLocally(id, refreshToken);
   }
 
   if (!acquired) return waitForResult(resultKey, lockKey);

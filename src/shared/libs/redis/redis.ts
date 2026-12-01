@@ -11,3 +11,16 @@ export const redis = new Redis({
   commandTimeout: 2_000,
   maxRetriesPerRequest: 1,
 });
+
+// 처리기가 없으면 재연결할 때마다 Unhandled error event 가 찍힌다. 끊길 때 한 번만 알린다
+let warned = false;
+redis.on('error', (error: NodeJS.ErrnoException) => {
+  if (warned) return;
+  warned = true;
+  console.warn(
+    `[redis] 연결 실패(${error.code ?? error.message}). 토큰 재발급은 서버 프로세스 안에서만 묶어 처리합니다.`,
+  );
+});
+redis.on('ready', () => {
+  warned = false;
+});
