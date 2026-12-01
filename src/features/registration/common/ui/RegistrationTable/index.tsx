@@ -57,7 +57,7 @@ const CheckMark = ({ checked }: { checked: boolean }) => (
 );
 
 const CHECK_BUTTON =
-  'flex h-44 w-48 flex-none items-center justify-center rounded-8 focus-visible:shadow-ring';
+  'interaction flex h-44 w-48 flex-none items-center justify-center rounded-8 focus-visible:shadow-ring mobile:w-44';
 
 /** shared TableForm 과 같은 모양에 다중 선택·정렬·커스텀 셀을 더한 표 */
 const RegistrationTable = <T extends { id: RowId }>({
@@ -141,7 +141,7 @@ const RegistrationTable = <T extends { id: RowId }>({
                     <button
                       type="button"
                       onClick={() => onSort(column.sortKey!)}
-                      className={`inline-flex items-center gap-4 rounded-4 text-label2 font-bold focus-visible:shadow-ring ${isSorted ? 'text-brand' : 'text-neutral-tertiary'}`}
+                      className={`interaction inline-flex items-center gap-4 rounded-4 text-label2 font-bold focus-visible:shadow-ring ${isSorted ? 'text-brand' : 'text-neutral-tertiary'}`}
                     >
                       {column.label}
                       {isSorted ? (
@@ -206,7 +206,7 @@ const RegistrationTable = <T extends { id: RowId }>({
               type="button"
               aria-pressed={isAllSelected}
               onClick={onToggleAll}
-              className="flex h-44 w-full items-center gap-12 bg-neutral-tertiary px-16 text-label2 font-bold text-neutral-tertiary focus-visible:shadow-ring"
+              className="interaction flex h-44 w-full items-center gap-12 bg-neutral-tertiary px-16 text-label2 font-bold text-neutral-tertiary focus-visible:shadow-ring"
             >
               <span className="flex w-44 justify-center">
                 <CheckMark checked={isAllSelected} />
@@ -241,7 +241,8 @@ const RegistrationTable = <T extends { id: RowId }>({
         <EmptyState
           icon="inbox"
           title={emptyText}
-          className="border-t-1 border-solid border-neutral-tertiary !py-40"
+          // 모바일에서 머리 행이 숨으면 위쪽 선(도구 막대·카드)과 겹친다
+          className={`border-t-1 border-solid border-neutral-tertiary !py-40 ${mobileRender ? 'mobile:border-t-0' : ''}`}
         />
       )}
 

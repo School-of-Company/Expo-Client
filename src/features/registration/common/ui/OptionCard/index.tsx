@@ -23,10 +23,10 @@ const OptionCard = ({
     aria-pressed={selected}
     onClick={onClick}
     disabled={disabled}
-    className={`flex min-h-48 w-full items-center gap-10 rounded-14 border-1 border-solid px-14 py-12 text-left focus-visible:shadow-ring disabled:cursor-not-allowed disabled:opacity-40 ${
+    className={`interaction flex min-h-48 w-full items-center gap-10 rounded-14 border-1 border-solid px-14 py-12 text-left focus-visible:shadow-ring disabled:cursor-not-allowed disabled:opacity-40 ${
       selected
         ? 'border-brand-strong bg-brand-subtle'
-        : 'interaction border-neutral-secondary bg-neutral-primary'
+        : 'border-neutral-secondary bg-neutral-primary'
     }`}
   >
     <Icon

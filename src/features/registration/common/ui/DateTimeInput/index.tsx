@@ -20,7 +20,7 @@ interface DateTimeInputProps {
   disabled?: boolean;
 }
 
-// shared 입력의 기본 크기를 덮어야 해서 important 를 쓴다
+// 날짜 클래스는 shared 입력의 기본 클래스와 같은 요소에 붙어 important 로 덮는다
 const SIZE = {
   default: { date: 'px-16 py-12', time: '[&_input]:px-16 [&_input]:py-12' },
   medium: {
@@ -28,7 +28,7 @@ const SIZE = {
     time: '[&_input]:!h-40 [&_input]:!rounded-12 [&_input]:!px-12 [&_input]:!text-label1',
   },
   small: {
-    date: '!h-34 !px-8 !text-body1 !font-regular',
+    date: '!h-34 !text-body1 !font-regular',
     time: '[&_input]:h-34 [&_input]:text-body1 [&_input]:font-regular',
   },
 };
