@@ -78,25 +78,29 @@ const waitForResult = async (
   throw new RefreshUnavailableError();
 };
 
-// Redis 를 못 쓸 때의 대체 경로. 같은 서버 프로세스 안에서만 같은 토큰의 재발급을 하나로 묶는다
-const localInFlight = new Map<string, Promise<RefreshTokenResult | null>>();
+// Redis 를 못 쓸 때의 대체 경로. 같은 서버 프로세스 안에서만 같은 토큰의 재발급을 묶고, 끝난 결과도 잠깐 둔다.
+// dev 에서 다른 라우트를 컴파일하면 모듈이 다시 실행돼 Map 이 비므로 globalThis 에 둔다
+const globalStore = globalThis as typeof globalThis & {
+  localRefreshes?: Map<string, Promise<RefreshTokenResult | null>>;
+};
+const localRefreshes = (globalStore.localRefreshes ??= new Map());
 
 const refreshLocally = async (
   id: string,
   refreshToken: string,
 ): Promise<RefreshTokenResult | null> => {
-  const pending = localInFlight.get(id);
-  if (pending) {
-    const result = await pending;
+  const existing = localRefreshes.get(id);
+  if (existing) {
+    const result = await existing;
     return result && applyCookies(result);
   }
 
   const request = refreshAccessToken(refreshToken);
-  localInFlight.set(id, request);
+  localRefreshes.set(id, request);
   // 일시 장애(reject)는 바로 지워 다음 요청이 다시 시도하게 한다
   request.then(
-    () => setTimeout(() => localInFlight.delete(id), RESULT_TTL_SEC * 1000),
-    () => localInFlight.delete(id),
+    () => setTimeout(() => localRefreshes.delete(id), RESULT_TTL_SEC * 1000),
+    () => localRefreshes.delete(id),
   );
   return request;
 };
