@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, Ref } from 'react';
+import { useModalDialog } from '@/shared/model';
 import { IconButton, Portal } from '@/shared/ui';
 
 interface RegistrationDialogProps {
@@ -11,7 +12,7 @@ interface RegistrationDialogProps {
   /** 저장·발송 중처럼 닫으면 안 되는 동안 */
   closeDisabled?: boolean;
   closeOnOverlayClick?: boolean;
-  /** useModalDialog 의 ref. ESC·포커스 가두기는 호출부가 그 훅으로 건다 */
+  /** 호출부가 useModalDialog 를 직접 걸 때 그 ref. 없으면 틀이 건다 */
   dialogRef?: Ref<HTMLDivElement>;
   size?: 'large' | 'xlarge' | 'wide';
   footer?: ReactNode;
@@ -36,62 +37,67 @@ const RegistrationDialog = ({
   size = 'wide',
   footer,
   children,
-}: RegistrationDialogProps) => (
-  <Portal>
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center bg-dimmer px-20"
-      onClick={(event) => {
-        // Portal 의 이벤트는 React 트리를 타고 올라가 표의 행 클릭까지 닿는다
-        event.stopPropagation();
-        if (
-          closeOnOverlayClick &&
-          !closeDisabled &&
-          event.target === event.currentTarget
-        )
-          onClose();
-      }}
-    >
+}: RegistrationDialogProps) => {
+  // dialogRef 를 받으면 ownRef 는 어디에도 붙지 않아 이 훅은 아무것도 하지 않는다
+  const ownRef = useModalDialog({ onClose, canClose: !closeDisabled });
+
+  return (
+    <Portal>
       <div
-        ref={dialogRef}
-        tabIndex={dialogRef ? -1 : undefined}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={`flex max-h-[min(860px,calc(100vh-40px))] w-full flex-col overflow-hidden rounded-24 bg-elevated-primary shadow-xlarge outline-none ${WIDTH[size]}`}
+        className="fixed inset-0 z-10 flex items-center justify-center bg-dimmer px-20"
+        onClick={(event) => {
+          // Portal 의 이벤트는 React 트리를 타고 올라가 표의 행 클릭까지 닿는다
+          event.stopPropagation();
+          if (
+            closeOnOverlayClick &&
+            !closeDisabled &&
+            event.target === event.currentTarget
+          )
+            onClose();
+        }}
       >
-        <div className="flex items-start justify-between gap-12 px-24 pt-24">
-          <div className="flex min-w-0 flex-col gap-6">
-            <h2
-              id={titleId}
-              className="break-keep text-heading2 font-bold text-neutral-primary mobile:text-headline1 mobile:font-bold"
-            >
-              {title}
-            </h2>
-            {description && (
-              <p className="break-keep text-label1 font-regular text-neutral-tertiary">
-                {description}
-              </p>
-            )}
+        <div
+          ref={dialogRef ?? ownRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          className={`flex max-h-[min(860px,calc(100vh-40px))] w-full flex-col overflow-hidden rounded-24 bg-elevated-primary shadow-xlarge outline-none ${WIDTH[size]}`}
+        >
+          <div className="flex items-start justify-between gap-12 px-24 pt-24">
+            <div className="flex min-w-0 flex-col gap-6">
+              <h2
+                id={titleId}
+                className="break-keep text-heading2 font-bold text-neutral-primary mobile:text-headline1 mobile:font-bold"
+              >
+                {title}
+              </h2>
+              {description && (
+                <p className="break-keep text-label1 font-regular text-neutral-tertiary">
+                  {description}
+                </p>
+              )}
+            </div>
+            <IconButton
+              icon="close"
+              label="닫기"
+              size="xlarge"
+              className="-mr-8 -mt-6"
+              onClick={onClose}
+              disabled={closeDisabled}
+            />
           </div>
-          <IconButton
-            icon="close"
-            label="닫기"
-            size="xlarge"
-            className="-mr-8 -mt-6"
-            onClick={onClose}
-            disabled={closeDisabled}
-          />
+          <div className="flex min-h-0 flex-1 flex-col gap-28 overflow-y-auto px-24 py-24 [&>*]:shrink-0">
+            {children}
+          </div>
+          {footer && (
+            <div className="flex gap-8 px-24 pb-24 [&>*]:flex-1">{footer}</div>
+          )}
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-28 overflow-y-auto px-24 py-24 [&>*]:shrink-0">
-          {children}
-        </div>
-        {footer && (
-          <div className="flex gap-8 px-24 pb-24 [&>*]:flex-1">{footer}</div>
-        )}
       </div>
-    </div>
-  </Portal>
-);
+    </Portal>
+  );
+};
 
 export const DialogSection = ({
   title,

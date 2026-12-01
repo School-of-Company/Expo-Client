@@ -123,6 +123,7 @@ const RegistrationTable = <T extends { id: RowId }>({
               <button
                 type="button"
                 aria-label="전체 선택"
+                aria-pressed={isAllSelected}
                 className={`-my-10 ${CHECK_BUTTON}`}
                 onClick={onToggleAll}
               >
@@ -224,11 +225,14 @@ const RegistrationTable = <T extends { id: RowId }>({
                 {isSelectable && renderRowCheck(row, index)}
                 <div className="min-w-0 flex-1">{mobileRender(row)}</div>
                 {onRowClick && (
-                  <Icon
-                    name="chevronRightSmall"
-                    size={20}
-                    className="shrink-0 text-neutral-quaternary"
-                  />
+                  // 키보드로도 열 수 있게 버튼으로 둔다. 누르면 이벤트가 li 의 onClick 으로 올라간다
+                  <button
+                    type="button"
+                    aria-label={`${index + 1}번째 행 열기`}
+                    className="interaction -my-12 -mr-12 flex h-44 w-44 shrink-0 items-center justify-center rounded-8 text-neutral-quaternary focus-visible:shadow-ring"
+                  >
+                    <Icon name="chevronRightSmall" size={20} />
+                  </button>
                 )}
               </li>
             ))}
