@@ -70,17 +70,14 @@ const ProgramListTable = ({ expoId }: { expoId: string }) => {
             <Icon name="chevronRightSmall" size={18} />
           </Link>
         </div>
-        {/* 표는 공용 TableForm 이 테두리를 그린다. 회색 바탕 위에서 흰 면으로 보이게만 깐다 */}
-        <div className="rounded-16">
-          <TableForm
-            categories={requestPrintCategories}
-            data={programData}
-            maxHeight="414px"
-            footerType="default"
-            text="프로그램 수"
-            onRowClick={openProgram}
-          />
-        </div>
+        <TableForm
+          categories={requestPrintCategories}
+          data={programData}
+          maxHeight="414px"
+          footerType="default"
+          text="프로그램 수"
+          onRowClick={openProgram}
+        />
       </div>
     ),
   });

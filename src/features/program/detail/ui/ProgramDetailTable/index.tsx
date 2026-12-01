@@ -110,19 +110,16 @@ const ProgramDetailTable = ({
                 ? '아래 Excel은 이 회차의 확정 신청 명단입니다. 실제 입실 기록은 출석결과 엑셀로 받습니다.'
                 : '아래 Excel은 회차별이 아니라 행사 전체 연수자와 신청 강연 명단입니다. 이 회차의 실제 입실 기록은 출석결과 엑셀로 받습니다.'}
             </p>
-            {/* 표는 공용 TableForm 이 테두리를 그린다. 회색 바탕 위에서 흰 면으로 보이게만 깐다 */}
-            <div className="rounded-16">
-              <TableForm
-                categories={programCategories}
-                data={programDetailData}
-                maxHeight="414px"
-                footerType="file"
-                text="인원 수"
-                actions={filteActions}
-                selectItemBoolean={false}
-                isExporting={isExporting}
-              />
-            </div>
+            <TableForm
+              categories={programCategories}
+              data={programDetailData}
+              maxHeight="414px"
+              footerType="file"
+              text="인원 수"
+              actions={filteActions}
+              selectItemBoolean={false}
+              isExporting={isExporting}
+            />
           </div>
         </div>
       </div>
