@@ -1,20 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useRegistrationExpo } from '@/features/registration/common';
 import { getExpoRoutes } from '@/shared/config';
-import { DetailHeader } from '@/shared/ui';
+import { buttonStyles, Icon } from '@/shared/ui';
+import RegistrationPageHeader from '../RegistrationPageHeader';
 
 /**
- * 박람회 관리 화면 위쪽 머리. 모니터링 화면(대시보드·접수대장·행정 이력·입·퇴장)에서는 그 사이를 오가는 탭을 보여 준다.
- * 신청관리처럼 박람회 상세 패널에서 들어오는 화면은 아무것도 보여 주지 않는다.
+ * 모니터링 화면(대시보드·접수대장·행정 이력·입·퇴장)의 머리와 그 사이를 오가는 탭.
+ * 신청관리처럼 박람회 상세 패널에서 들어오는 화면에서는 아무것도 그리지 않는다.
  * 대시보드는 하위 경로가 모두 앞에 붙어 있어 정확히 같을 때만 켠다
  */
 const RegistrationTabs = () => {
   const pathname = usePathname();
-  const router = useRouter();
-  const { expoId, expo, routes } = useRegistrationExpo();
+  const { expoId, routes } = useRegistrationExpo();
 
   const tabs = [
     { href: routes.dashboard, label: '실시간 대시보드', exact: true },
@@ -27,65 +27,52 @@ const RegistrationTabs = () => {
     exact
       ? pathname === href
       : pathname === href || pathname.startsWith(`${href}/`);
-  const isMonitoring = tabs.some(({ href, exact }) => isActive(href, exact));
+
+  if (!tabs.some(({ href, exact }) => isActive(href, exact))) return null;
 
   return (
-    <div className="flex w-full justify-center px-16">
-      <div className="flex w-full max-w-[1200px] flex-col gap-16">
-        {isMonitoring && (
-          <div className="flex items-end justify-between gap-16">
-            <div className="min-w-0 space-y-4">
-              {expo && (
-                <p className="truncate text-body2b text-gray-500">
-                  {expo.title}
-                </p>
-              )}
-              {/* 모니터링은 박람회 상세 패널에서 들어오므로 뒤로 가면 상세로 돌아간다 */}
-              <DetailHeader
-                className="gap-12"
-                headerTitle="모니터링/관리"
-                onBack={() =>
-                  router.push(
-                    `/admin/exhibition/detail/${encodeURIComponent(expoId)}`,
-                  )
-                }
-              />
-            </div>
-            <Link
-              href={getExpoRoutes(expoId).applicationForms}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 whitespace-nowrap text-body2r text-main-600 underline mobile:text-caption1r"
-            >
-              사용자 신청화면
-            </Link>
-          </div>
-        )}
-        {isMonitoring && (
-          <nav
-            aria-label="모니터링/관리 메뉴"
-            className="grid grid-cols-4 gap-8 mobile:grid-cols-2"
+    <div className="mb-24 flex w-full flex-col mobile:mb-20">
+      <RegistrationPageHeader
+        className="!mb-20"
+        title="모니터링/관리"
+        description="신청 · 입장 현황과 처리 이력을 한곳에서 확인하세요."
+        actions={
+          <Link
+            href={getExpoRoutes(expoId).applicationForms}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${buttonStyles({ size: 'medium', appearance: 'outlined', color: 'assistive' })} mobile:self-start`}
           >
-            {tabs.map(({ href, label, exact }) => {
-              const active = isActive(href, exact);
-              return (
+            사용자 신청화면
+            <Icon name="arrowUpRight" size={18} />
+          </Link>
+        }
+      />
+      <nav
+        aria-label="모니터링/관리 메뉴"
+        className="overflow-x-auto border-b-1 border-solid border-neutral-tertiary"
+      >
+        <ul className="flex gap-24 mobile:gap-16">
+          {tabs.map(({ href, label, exact }) => {
+            const active = isActive(href, exact);
+            return (
+              <li key={href} className="shrink-0">
                 <Link
-                  key={href}
                   href={href}
                   aria-current={active ? 'page' : undefined}
-                  className={`whitespace-nowrap rounded-sm border-1 border-solid px-12 py-10 text-center text-body2b mobile:text-caption1b ${
+                  className={`interaction-light flex h-48 items-center whitespace-nowrap border-b-2 border-solid px-2 text-body1 focus-visible:shadow-ring mobile:text-label1 ${
                     active
-                      ? 'border-main-600 bg-main-600 text-white'
-                      : 'border-gray-200 text-gray-500'
+                      ? 'border-brand font-bold text-neutral-primary mobile:font-bold'
+                      : 'border-transparent font-medium text-neutral-tertiary hover:text-neutral-primary mobile:font-medium'
                   }`}
                 >
                   {label}
                 </Link>
-              );
-            })}
-          </nav>
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 };

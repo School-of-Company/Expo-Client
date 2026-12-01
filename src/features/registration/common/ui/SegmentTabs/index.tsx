@@ -5,33 +5,39 @@ interface SegmentTabsProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** 한 화면 안에서 보기를 바꾸는 탭(날짜·구분 등). 체크인 처리 모드 버튼과 같은 모양 */
+/** 한 화면 안에서 보기를 바꾸는 탭(날짜·구분 등). 회색 트랙 위 세그먼트이고 넘치면 가로로 스크롤한다 */
 const SegmentTabs = <T extends string>({
   ariaLabel,
   value,
   options,
   onChange,
 }: SegmentTabsProps<T>) => (
-  <div role="tablist" aria-label={ariaLabel} className="flex flex-wrap gap-8">
-    {options.map((option) => {
-      const isSelected = option.value === value;
-      return (
-        <button
-          key={option.value}
-          type="button"
-          role="tab"
-          aria-selected={isSelected}
-          onClick={() => onChange(option.value)}
-          className={`rounded-sm border-1 border-solid px-20 py-8 text-body2b mobile:px-12 mobile:text-caption1b ${
-            isSelected
-              ? 'border-main-600 bg-main-600 text-white'
-              : 'border-gray-200 text-gray-500'
-          }`}
-        >
-          {option.label}
-        </button>
-      );
-    })}
+  <div className="max-w-full overflow-x-auto">
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className="inline-flex gap-4 rounded-12 bg-neutral-secondary p-4"
+    >
+      {options.map((option) => {
+        const isSelected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => onChange(option.value)}
+            className={`interaction-light h-36 shrink-0 whitespace-nowrap rounded-10 px-14 text-label1 font-bold focus-visible:shadow-ring mobile:px-10 ${
+              isSelected
+                ? 'bg-neutral-primary text-neutral-primary shadow-xsmall'
+                : 'text-neutral-tertiary hover:text-neutral-primary'
+            }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
   </div>
 );
 

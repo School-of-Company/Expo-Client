@@ -18,9 +18,9 @@ const TableFooterAction = ({
     type="button"
     onClick={onClick}
     disabled={disabled}
-    className="flex items-center gap-8 disabled:opacity-40"
+    className="interaction inline-flex h-32 items-center gap-6 rounded-10 px-8 text-label1 font-bold text-neutral-tertiary focus-visible:shadow-ring disabled:cursor-not-allowed disabled:text-disable"
   >
-    <p className="text-body1r text-gray-400 mobile:text-caption1r">{text}</p>
+    {text}
     {icon}
   </button>
 );

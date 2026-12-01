@@ -1,4 +1,5 @@
 import { useRealtimeSummary } from '@/shared/libs/realtime/AdminRealtimeProvider';
+import { TextButton } from '@/shared/ui';
 import RealtimeIntervalLabel from './RealtimeIntervalLabel';
 
 interface RefreshStatusProps {
@@ -31,7 +32,7 @@ const RefreshStatus = ({
   const isRealtimeHealthy = realtime === 'live' || realtime === 'connecting';
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-12 gap-y-4 whitespace-nowrap text-caption1r text-gray-400">
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-12 gap-y-4 whitespace-nowrap text-label2 font-regular text-neutral-quaternary">
       {!isRealtimeHealthy && (
         <p aria-live="polite">
           {updatedAt > 0 ? `마지막 갱신 ${formatTime(updatedAt)}` : '갱신 전'}
@@ -40,18 +41,19 @@ const RefreshStatus = ({
         </p>
       )}
       {hasError && (
-        <p role="status" className="text-error">
+        <p role="status" className="text-negative">
           일부 영역 갱신 실패 · 이전 값 표시 중
         </p>
       )}
-      <button
-        type="button"
+      <TextButton
+        size="small"
+        color="assistive"
+        leadingIcon="refresh"
         onClick={onRefresh}
         disabled={isFetching}
-        className="text-main-600 underline disabled:text-gray-300 disabled:no-underline"
       >
         {isFetching ? '갱신 중...' : '새로고침'}
-      </button>
+      </TextButton>
     </div>
   );
 };

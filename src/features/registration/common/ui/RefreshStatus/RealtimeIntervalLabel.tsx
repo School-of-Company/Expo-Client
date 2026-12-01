@@ -20,7 +20,7 @@ const RealtimeIntervalLabel = ({ intervalMs }: { intervalMs: number }) => {
   if (realtime === 'live') return <>실시간 갱신 중</>;
   if (!realtime) return <>{interval}</>;
   return (
-    <span className={realtime === 'connecting' ? undefined : 'text-error'}>
+    <span className={realtime === 'connecting' ? undefined : 'text-negative'}>
       {`${REALTIME_LABEL[realtime]} · ${interval}`}
     </span>
   );

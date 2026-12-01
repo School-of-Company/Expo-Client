@@ -15,10 +15,23 @@ interface DateTimeInputProps {
   /** 'YYYY-MM-DDTHH:mm' */
   value: string | null;
   onChange: (value: string | null) => void;
-  size?: 'default' | 'small';
+  size?: 'default' | 'medium' | 'small';
   /** 잠그면 값을 바꿀 수 없고 흐리게 보인다 */
   disabled?: boolean;
 }
+
+// shared 입력의 기본 크기를 덮어야 해서 important 를 쓴다
+const SIZE = {
+  default: { date: 'px-16 py-12', time: '[&_input]:px-16 [&_input]:py-12' },
+  medium: {
+    date: '!h-40 !rounded-12 !pl-12 !text-label1',
+    time: '[&_input]:!h-40 [&_input]:!rounded-12 [&_input]:!px-12 [&_input]:!text-label1',
+  },
+  small: {
+    date: '!h-34 !px-8 !text-body1 !font-regular',
+    time: '[&_input]:h-34 [&_input]:text-body1 [&_input]:font-regular',
+  },
+};
 
 /** shared 날짜·시간 입력을 묶은 일시 입력 */
 const DateTimeInput = ({
@@ -38,16 +51,12 @@ const DateTimeInput = ({
             onChange(next ? joinDateTime(dateToString(next), time) : null)
           }
           placeholder="날짜"
-          inputClassName={
-            size === 'small' ? 'h-[34px] px-8 text-body2r' : 'px-16 py-12'
-          }
+          inputClassName={SIZE[size].date}
           portalId={DATE_PICKER_PORTAL_ID}
           disabled={disabled}
         />
       </div>
-      <div
-        className={`flex-[2] ${size === 'small' ? '[&_input]:h-[34px]' : '[&_input]:px-16 [&_input]:py-12'}`}
-      >
+      <div className={`flex-[2] ${SIZE[size].time}`}>
         <SelectTimeInput
           value={timeFromString(time)}
           onChange={(next) =>
