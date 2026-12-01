@@ -136,7 +136,7 @@ const RegistrationDashboard = () => {
           />
         </div>
         {/* 신청 요약 4개와 운영 지표 4개를 한 덩어리로 두어 한 화면에 보이게 한다 */}
-        <div className="grid grid-cols-4 gap-12 mobile:grid-cols-1 tablet:grid-cols-2">
+        <div className="grid grid-cols-4 gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
           <SummaryCards
             programCount={programCount}
             sessionCount={sessions.data?.length ?? null}
