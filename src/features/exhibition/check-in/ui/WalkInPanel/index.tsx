@@ -47,7 +47,7 @@ const WalkInPanel = ({
           오늘 합계 {data?.total ?? 0}명
         </p>
       </div>
-      <div className="grid grid-cols-4 gap-12 mobile:grid-cols-2 tablet:grid-cols-2">
+      <div className="grid grid-cols-4 gap-12 tablet:grid-cols-2 mobile:grid-cols-2">
         {WALK_IN_CATEGORIES.map(({ value, label }) => (
           <div key={value} className="space-y-12 rounded-sm bg-gray-100 p-16">
             <div className="flex items-baseline justify-between gap-8">

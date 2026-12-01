@@ -65,8 +65,8 @@ const SessionCreateForm = ({ expoId, onClose }: SessionCreateFormProps) => {
   };
 
   return (
-    <div className="space-y-[20px] rounded-sm border-1 border-solid border-gray-200 px-30 py-20 mobile:px-16">
-      <div className="grid grid-cols-4 gap-16 mobile:grid-cols-1 tablet:grid-cols-2">
+    <div className="space-y-20 rounded-sm border-1 border-solid border-gray-200 px-30 py-20 mobile:px-16">
+      <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:grid-cols-1">
         <Field label="사전등록 회차명">
           <Input
             placeholder="예: 10월 31일(토) 오전"
@@ -83,9 +83,7 @@ const SessionCreateForm = ({ expoId, onClose }: SessionCreateFormProps) => {
         </Field>
         <Field label={isSplitCapacity(form) ? '정원 (합계)' : '정원'}>
           {isSplitCapacity(form) ? (
-            <p className="flex h-[48px] items-center">
-              {totalCapacity(form)}명
-            </p>
+            <p className="flex h-48 items-center">{totalCapacity(form)}명</p>
           ) : (
             <Input
               type="number"
@@ -146,7 +144,7 @@ const SessionCreateForm = ({ expoId, onClose }: SessionCreateFormProps) => {
           />
         </Field>
         <Field label="모집 마감">
-          <div className="flex h-[48px] items-center">
+          <div className="flex h-48 items-center">
             <ToggleButton
               value={form.closed}
               onChange={(closed) => update({ closed })}

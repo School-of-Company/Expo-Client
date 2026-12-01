@@ -96,7 +96,7 @@ const AttendanceOverview = () => {
               aria-label="조회 날짜"
               value={day}
               onChange={(e) => setSelectedDay(e.target.value)}
-              className="h-[44px] w-[220px] rounded-sm border-1 border-solid border-gray-200 bg-white px-12 text-body2b text-black mobile:w-full"
+              className="h-44 w-[220px] rounded-sm border-1 border-solid border-gray-200 bg-white px-12 text-body2b text-black mobile:w-full"
             >
               {dayOptions.map(({ value, label }) => (
                 <option key={value} value={value}>
@@ -149,7 +149,7 @@ const AttendanceOverview = () => {
             <Loading />
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-12 mobile:grid-cols-1 tablet:grid-cols-2">
+          <div className="grid grid-cols-4 gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
             <StatCard
               label="누적 입장 처리"
               value={data.totals.entered.toLocaleString()}
