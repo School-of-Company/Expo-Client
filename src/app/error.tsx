@@ -31,6 +31,8 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
                 appearance="outlined"
                 color="assistive"
                 size="medium"
+                fullWidth={false}
+                className="flex-1"
                 leadingIcon="refresh"
                 onClick={reset}
               >
@@ -38,7 +40,7 @@ export default function ErrorPage({ error, reset }: ErrorProps) {
               </Button>
               <Link
                 href="/"
-                className="interaction flex h-40 w-full items-center justify-center rounded-12 bg-brand text-label1 font-bold text-static-white transition-colors duration-150 focus-visible:shadow-ring"
+                className="interaction flex h-40 flex-1 items-center justify-center rounded-12 bg-brand text-label1 font-bold text-static-white transition-colors duration-150 focus-visible:shadow-ring"
               >
                 홈으로
               </Link>
