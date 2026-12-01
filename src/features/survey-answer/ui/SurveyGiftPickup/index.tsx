@@ -114,10 +114,10 @@ const SurveyGiftPickup = ({
     return (
       <div
         role="status"
-        className="flex w-full flex-col items-center gap-8 rounded-16 border-1 border-solid border-brand-primary bg-brand-subtle p-24"
+        className="flex w-full flex-col items-center gap-8 rounded-16 bg-neutral-secondary p-24"
       >
-        <p className="flex items-center gap-6 text-center text-headline1 font-bold text-brand">
-          <Icon name="circleCheckFill" size={24} />
+        <p className="flex items-center gap-6 text-center text-headline1 font-bold text-neutral-primary">
+          <Icon name="circleCheckFill" size={24} className="text-brand" />
           직원확인이 완료되었습니다.
         </p>
       </div>

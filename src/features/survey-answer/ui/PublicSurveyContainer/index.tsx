@@ -18,9 +18,9 @@ import {
   Button,
   Card,
   DetailHeader,
-  EmptyState,
   Icon,
   Input,
+  QueryError,
 } from '@/shared/ui';
 import {
   clearGiftToken,
@@ -53,7 +53,7 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
     undefined,
   );
   useEffect(() => setGiftToken(loadGiftToken(expoId)), [expoId]);
-  const { data, isLoading, error } = usePublicSurveyQuery(expoId);
+  const { data, isLoading, error, refetch } = usePublicSurveyQuery(expoId);
 
   const formSchema = useMemo(
     () =>
@@ -115,7 +115,7 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
   if (error) {
     return (
       <div className="mx-auto flex w-full max-w-[640px] flex-1 items-center justify-center">
-        <EmptyState icon="circleExclamation" title={error.message} />
+        <QueryError message={error.message} onRetry={() => refetch()} />
       </div>
     );
   }
@@ -141,9 +141,9 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
           </p>
         )}
         {result?.won && (
-          <div className="flex w-full flex-col items-center gap-8 rounded-16 border-1 border-solid border-brand-primary bg-brand-subtle p-24 text-center">
+          <div className="flex w-full flex-col items-center gap-8 rounded-16 bg-neutral-secondary p-24 text-center">
             <Icon name="trophyFill" size={32} className="text-brand" />
-            <p className="break-keep text-center text-headline1 font-bold text-brand">
+            <p className="break-keep text-center text-headline1 font-bold text-neutral-primary">
               축하합니다. 경품에 당첨되었습니다.
             </p>
             <p className="break-keep text-center text-body1 font-regular text-neutral-tertiary">

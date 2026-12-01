@@ -5,9 +5,7 @@ import { Icon } from '@/shared/ui';
 const SurveySubmitted = ({ children }: { children?: ReactNode }) => (
   <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col items-center justify-center gap-24 py-40">
     <div className="flex flex-col items-center gap-20 text-center">
-      <span className="flex h-80 w-80 items-center justify-center rounded-full bg-positive text-positive">
-        <Icon name="circleCheckFill" size={48} />
-      </span>
+      <Icon name="circleCheckFill" size={48} className="text-positive" />
       <h1 className="break-keep text-title3 font-bold text-neutral-primary">
         만족도 조사 응답이 접수되었습니다.
       </h1>

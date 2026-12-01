@@ -73,9 +73,10 @@ export default function DropdownField({
         {isOpen ? <ArrowUp /> : <ArrowDown />}
       </div>
 
+      {/* 공개 설문의 고정 제출 버튼(z-10)에 가리지 않게 그보다 위에 펼친다 */}
       {isOpen && (
         <ul
-          className="absolute z-10 mt-2 space-y-8 rounded-sm bg-white py-16 shadow-lg"
+          className="absolute z-20 mt-2 space-y-8 rounded-sm bg-white py-16 shadow-lg"
           style={{ width: dropdownWidth }}
         >
           {options.map((option) => {

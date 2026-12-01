@@ -11,8 +11,8 @@ import {
   Badge,
   Button,
   Card,
-  EmptyState,
   Icon,
+  QueryError,
   SectionHeader,
   ToggleButton,
 } from '@/shared/ui';
@@ -22,7 +22,7 @@ import {
 } from '../../model/parseLotteryNumbers';
 
 const LotterySettingsForm = ({ expoId }: { expoId: string }) => {
-  const { data, isLoading, error } = useSurveyLotteryQuery(expoId);
+  const { data, isLoading, error, refetch } = useSurveyLotteryQuery(expoId);
   const { mutate, isPending } = useUpdateSurveyLotteryMutation(expoId);
   const [enabled, setEnabled] = useState(false);
   const [numbersInput, setNumbersInput] = useState('');
@@ -88,11 +88,7 @@ const LotterySettingsForm = ({ expoId }: { expoId: string }) => {
   if (error) {
     return (
       <Card>
-        <EmptyState
-          icon="circleExclamation"
-          title={error.message}
-          className="py-40"
-        />
+        <QueryError message={error.message} onRetry={() => refetch()} />
       </Card>
     );
   }
@@ -197,8 +193,13 @@ const LotterySettingsForm = ({ expoId }: { expoId: string }) => {
           {isChangedElsewhere && (
             <p
               role="status"
-              className="break-keep rounded-12 bg-negative px-16 py-12 text-label1 font-medium text-negative"
+              className="flex items-start gap-8 break-keep rounded-12 bg-neutral-secondary px-16 py-12 text-label1 font-medium text-neutral-secondary"
             >
+              <Icon
+                name="circleExclamationFill"
+                size={18}
+                className="mt-2 shrink-0 text-negative"
+              />
               고치는 동안 다른 곳에서 설정이 바뀌었습니다. 저장하면 지금 입력한
               값으로 덮어씁니다. 서버 값을 보려면 새로고침하세요.
             </p>

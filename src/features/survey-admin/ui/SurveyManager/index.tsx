@@ -14,7 +14,7 @@ import {
   Button,
   Card,
   DialogPanel,
-  EmptyState,
+  QueryError,
   confirmDialog,
 } from '@/shared/ui';
 import { ModalLayout } from '@/widgets/layout';
@@ -36,7 +36,7 @@ const SurveyManager = () => {
   const [type, setType] = useState<ParticipationType>('STANDARD');
   const [pending, setPending] = useState<SurveyFormRequest | null>(null);
 
-  const { data: survey, isLoading, error } = useSurvey(expoId, type);
+  const { data: survey, isLoading, error, refetch } = useSurvey(expoId, type);
   const isEdit = !!survey;
   const save = useSaveSurvey(expoId);
   const remove = useDeleteSurvey(expoId);
@@ -141,11 +141,7 @@ const SurveyManager = () => {
 
       {error ? (
         <Card>
-          <EmptyState
-            icon="circleExclamation"
-            title={error.message}
-            className="py-40"
-          />
+          <QueryError message={error.message} onRetry={() => refetch()} />
         </Card>
       ) : (
         withLoading({
@@ -181,6 +177,7 @@ const SurveyManager = () => {
         <ModalLayout
           label="만족도 조사 수정 확인"
           onClose={() => setPending(null)}
+          closeOnBackdrop
         >
           <DialogPanel
             title="만족도 조사를 수정할까요?"
