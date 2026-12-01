@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import {
   ContentListText,
   ContentText,
@@ -9,106 +9,101 @@ import {
   ShowLocation,
 } from '@/entities/exhibition';
 import DefaultExpo from '@/shared/assets/png/DefaultExpo.png';
-import { Share } from '@/shared/assets/svg';
 import { isValidSrc } from '@/shared/model';
 import {
   ExpoDetail,
   ExpoStandard,
   ExpoTrainingDetail,
 } from '@/shared/types/exhibition/detail/type';
-import DetailHeader from '@/shared/ui/DetailHeader';
+import { Card, EmptyState, SectionHeader } from '@/shared/ui';
 
-const ExpoDetailLayout = ({
-  expoDetail,
-  expoStandard,
-  expoTraining,
-  onShare,
-}: {
+interface ExpoDetailLayoutProps {
   expoDetail: ExpoDetail;
   expoStandard: ExpoStandard[];
   expoTraining: {
     essential: ExpoTrainingDetail[];
     choice: ExpoTrainingDetail[];
   };
-  onShare: () => void;
-}) => {
-  const router = useRouter();
-  const date = `${expoDetail?.startedDay} ~ ${expoDetail?.finishedDay}`;
+}
 
+/** 박람회 상세 본문: 표지 · 소개 · 프로그램 · 장소 카드 */
+const ExpoDetailLayout = ({
+  expoDetail,
+  expoStandard,
+  expoTraining,
+}: ExpoDetailLayoutProps) => {
+  // 주소 형식이 맞아도 불러오지 못하면(권한·삭제 등) 기본 이미지로 바꾼다
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const safeSrc =
-    expoDetail.coverImage && isValidSrc(expoDetail.coverImage)
+    expoDetail.coverImage &&
+    isValidSrc(expoDetail.coverImage) &&
+    expoDetail.coverImage !== failedSrc
       ? expoDetail.coverImage
       : DefaultExpo;
 
-  return (
-    <div className="flex w-full flex-col space-y-48">
-      <div className="relative">
-        {/* 패널에서 상세로 돌아온 뒤에도 뒤로 가면 이전 패널이 아니라 관리자 메인으로 간다 */}
-        <DetailHeader
-          textCenter={true}
-          headerTitle={expoDetail?.title}
-          onBack={() => router.push('/admin')}
-        />
-        <button
-          type="button"
-          onClick={onShare}
-          className="absolute right-0 top-1/2 hidden -translate-y-1/2 tablet:block"
-        >
-          <Share />
-        </button>
-      </div>
+  const hasProgram =
+    expoStandard?.length > 0 ||
+    expoTraining?.essential.length > 0 ||
+    expoTraining?.choice.length > 0;
 
-      <div className="w-full space-y-36">
-        <div className="relative h-[360px] w-full">
+  return (
+    <div className="flex w-full flex-col gap-16">
+      <Card padding="none" className="overflow-hidden">
+        <div className="relative aspect-[16/9] w-full bg-neutral-secondary">
           <Image
             src={safeSrc}
-            alt="expoImage"
+            onError={() => setFailedSrc(expoDetail.coverImage)}
+            alt={`${expoDetail.title} 표지`}
             fill
-            className="rounded-md object-cover"
+            sizes="(max-width: 1024px) 100vw, 700px"
+            className="object-cover"
+            priority
           />
         </div>
+      </Card>
 
-        <div className="w-full space-y-32">
-          <div className="space-y-16">
-            <ContentText title="초대의 글" content={expoDetail?.description} />
-            <div className="text-caption1r text-gray-700">
-              박람회 기간 &nbsp; {date}
-            </div>
+      <Card>
+        <ContentText title="초대의 글" content={expoDetail.description} />
+      </Card>
+
+      <Card className="flex flex-col gap-20">
+        <SectionHeader title="프로그램" />
+        {hasProgram ? (
+          <div className="flex flex-col gap-24">
+            {expoStandard?.length > 0 && (
+              <ContentListText data={expoStandard} title="참가자 프로그램" />
+            )}
+            {expoTraining?.essential.length > 0 && (
+              <ContentListText
+                data={expoTraining.essential}
+                title="교원 필수 연수"
+              />
+            )}
+            {expoTraining?.choice.length > 0 && (
+              <ContentListText data={expoTraining.choice} title="교원 연수" />
+            )}
           </div>
+        ) : (
+          <EmptyState
+            icon="calendar"
+            title="등록된 프로그램이 없어요"
+            description="박람회 수정에서 프로그램과 연수 회차를 추가할 수 있어요."
+            className="py-32"
+          />
+        )}
+      </Card>
 
-          {(expoStandard?.length > 0 ||
-            expoTraining?.essential.length > 0 ||
-            expoTraining?.choice.length > 0) && (
-            <div className="space-y-14">
-              <p className="text-body1b text-gray-600">프로그램</p>
-              {expoStandard?.length > 0 && (
-                <ContentListText data={expoStandard} title="참가자 프로그램" />
-              )}
-              {expoTraining?.essential.length > 0 && (
-                <ContentListText
-                  data={expoTraining?.essential}
-                  title="교원 필수 연수"
-                />
-              )}
-              {expoTraining?.choice.length > 0 && (
-                <ContentListText data={expoTraining.choice} title="교원 연수" />
-              )}
-            </div>
-          )}
-
-          <div className="space-y-14">
-            <ShowLocation
-              latitude={Number(expoDetail?.y)}
-              longitude={Number(expoDetail?.x)}
-              detailAddress={expoDetail.location}
-            />
-            <KaKaoMap
-              latitude={Number(expoDetail?.y)}
-              longitude={Number(expoDetail?.x)}
-            />
-          </div>
-        </div>
-      </div>
+      <Card className="flex flex-col gap-16">
+        <ShowLocation
+          latitude={Number(expoDetail.y)}
+          longitude={Number(expoDetail.x)}
+          detailAddress={expoDetail.location}
+        />
+        <KaKaoMap
+          latitude={Number(expoDetail.y)}
+          longitude={Number(expoDetail.x)}
+        />
+      </Card>
     </div>
   );
 };

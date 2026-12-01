@@ -1,40 +1,49 @@
+'use client';
+
 import React, { useRef, useState, useEffect } from 'react';
+import { SectionHeader, TextButton } from '@/shared/ui';
 
 interface Props {
   title: string;
   content: string;
 }
 
+/** 긴 소개 글. 다섯 줄을 넘으면 접고 펼치기를 둔다 */
 const ContentText = ({ title, content }: Props) => {
   const [show, setShow] = useState(false);
   const [isExpandable, setIsExpandable] = useState(false);
-  const ContentRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (ContentRef.current) {
-      setIsExpandable(ContentRef.current.scrollHeight > 120);
+    if (contentRef.current) {
+      setIsExpandable(
+        contentRef.current.scrollHeight > contentRef.current.clientHeight + 1,
+      );
     }
   }, [content]);
 
   return (
-    <div className="flex flex-col gap-14 overflow-hidden">
-      <p className="text-body1b text-gray-600">{title}</p>
-      <div>
+    <div className="flex flex-col gap-16">
+      <SectionHeader title={title} />
+      <div className="flex flex-col items-start gap-8">
         <p
-          ref={ContentRef}
-          className={`text-body2r ${!show && 'line-clamp-5'} overflow-hidden break-words text-gray-400`}
-          style={{ whiteSpace: 'pre-line' }}
+          ref={contentRef}
+          className={`whitespace-pre-line break-words text-body1-reading font-regular text-neutral-secondary ${
+            show ? '' : 'line-clamp-5'
+          }`}
         >
           {content}
         </p>
         {isExpandable && (
-          <button
-            type="button"
-            className={`text-left text-caption1r ${show ? 'text-main-600' : 'text-gray-300'}`}
+          <TextButton
+            color="assistive"
+            size="small"
+            trailingIcon={show ? 'chevronUpSmall' : 'chevronDownSmall'}
+            aria-expanded={show}
             onClick={() => setShow(!show)}
           >
             {show ? '접기' : '더보기'}
-          </button>
+          </TextButton>
         )}
       </div>
     </div>
