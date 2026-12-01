@@ -253,6 +253,7 @@ const ExhibitionForm = ({
               setValue={setValue}
               id="imageUpload"
               defaultImage={defaultValues.image}
+              error={!!errors.image}
             />
           </FormField>
           <FormField label="제목" required error={errorText('title')}>
@@ -291,13 +292,15 @@ const ExhibitionForm = ({
                 value={
                   watch('startedDay') ? new Date(watch('startedDay')) : null
                 }
-                onChange={(date) =>
+                onChange={(date) => {
                   setValue(
                     'startedDay',
                     date ? format(date, 'yyyy-MM-dd') : '',
                     { shouldDirty: true },
-                  )
-                }
+                  );
+                  // setValue 는 다시 검사하지 않으므로 고친 뒤에도 남는 기간 오류를 지운다
+                  clearErrors(['startedDay', 'finishedDay']);
+                }}
                 placeholder="시작일"
                 ariaLabel="박람회 시작일"
               />
@@ -305,13 +308,15 @@ const ExhibitionForm = ({
                 value={
                   watch('finishedDay') ? new Date(watch('finishedDay')) : null
                 }
-                onChange={(date) =>
+                onChange={(date) => {
                   setValue(
                     'finishedDay',
                     date ? format(date, 'yyyy-MM-dd') : '',
                     { shouldDirty: true },
-                  )
-                }
+                  );
+                  // setValue 는 다시 검사하지 않으므로 고친 뒤에도 남는 기간 오류를 지운다
+                  clearErrors(['startedDay', 'finishedDay']);
+                }}
                 placeholder="종료일"
                 ariaLabel="박람회 종료일"
               />
@@ -548,9 +553,16 @@ const ExhibitionForm = ({
                 draft.restored && (
                   <ResetDraftButton
                     onReset={() => {
+                      // discard 가 값 · 단계 · 가 본 단계를 모두 지운다
                       draft.discard();
-                      // 처음부터 쓰므로 가 본 단계도 지운다. 남기면 지운 단계 탭이 계속 눌린다
-                      setMaxStep(0);
+                      // 이 버튼이 사라지므로 확인창이 포커스를 돌려줄 곳이 없다. 첫 단계 버튼으로 옮긴다
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector<HTMLElement>(
+                            'ol[aria-label="박람회 생성 단계"] [aria-current="step"] button',
+                          )
+                          ?.focus(),
+                      );
                     }}
                   />
                 )

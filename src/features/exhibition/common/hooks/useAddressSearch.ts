@@ -24,7 +24,10 @@ export const useAddressSearch = (
   const openAddressSearch = () => {
     new window.daum.Postcode({
       oncomplete: (data: AddressData) => {
-        setValue('address', data.address);
+        setValue('address', data.address, {
+          shouldDirty: true,
+          shouldValidate: true,
+        });
       },
     }).open();
   };

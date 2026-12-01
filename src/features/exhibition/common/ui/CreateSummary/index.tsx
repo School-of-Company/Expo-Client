@@ -42,9 +42,7 @@ const CreateSummary = ({
       step: 0,
       label: '사진',
       value: values.image ? (
-        <Badge tone="positive" size="xsmall">
-          등록함
-        </Badge>
+        '등록함'
       ) : (
         <Badge tone="negative" size="xsmall">
           등록 필요

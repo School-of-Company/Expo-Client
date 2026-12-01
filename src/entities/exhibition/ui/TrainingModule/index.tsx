@@ -32,9 +32,9 @@ const TrainingModule = ({
     <details
       id={getProgramSectionId(fieldName)}
       open={openByDefault}
-      className="group w-full overflow-hidden rounded-14 border-1 border-solid border-neutral-tertiary"
+      className="group w-full rounded-14 border-1 border-solid border-neutral-tertiary"
     >
-      <summary className="interaction flex min-h-56 cursor-pointer select-none list-none items-center gap-8 px-20 py-12 transition-colors duration-150 focus-visible:shadow-ring [&::-webkit-details-marker]:hidden">
+      <summary className="interaction flex min-h-56 cursor-pointer select-none list-none items-center gap-8 rounded-12 px-20 py-12 transition-colors duration-150 focus-visible:shadow-ring group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
         <span className="text-body1 font-bold text-neutral-primary">
           {title}
         </span>

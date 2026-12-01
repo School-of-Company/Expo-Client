@@ -131,7 +131,7 @@ const ExpoInput = ({
                 <IconButton
                   icon="close"
                   size="medium"
-                  label="목록에서 빼기"
+                  label={`${items[index]?.title || field.title} 목록에서 빼기`}
                   onClick={() => handleRemove(index)}
                 />
               </div>

@@ -243,6 +243,7 @@ const Modal = ({
                         ).map(([text, key]) => (
                           <FormField key={key} label={text} size="medium">
                             <DateTimeInput
+                              label={text}
                               size="small"
                               value={policy[key]}
                               onChange={(value) =>

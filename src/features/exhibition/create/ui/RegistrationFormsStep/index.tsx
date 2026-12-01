@@ -78,6 +78,7 @@ const RegistrationFormsStep = ({ register, watch, setValue }: Props) => (
                   ).map(([text, key]) => (
                     <FormField key={key} label={text}>
                       <DateTimeInput
+                        label={text}
                         value={draft[key]}
                         onChange={(value) => set(key, value)}
                       />

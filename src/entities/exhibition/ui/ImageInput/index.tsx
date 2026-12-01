@@ -23,9 +23,15 @@ interface ImageInputProps {
   setValue: UseFormSetValue<ExhibitionFormData>;
   id: string;
   defaultImage?: string | File | null;
+  /** 사진이 필요한데 없으면 빈 칸 테두리를 빨갛게 */
+  error?: boolean;
 }
 
-const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
+const ImageInput = ({
+  setValue,
+  defaultImage,
+  error = false,
+}: ImageInputProps) => {
   // 이 컴포넌트가 만든 미리보기 blob 주소. 바꾸거나 언마운트할 때 해제한다
   const objectUrlRef = useRef<string | null>(null);
 
@@ -112,7 +118,7 @@ const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
         className={`group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-16 transition-colors duration-150 has-[:focus-visible]:shadow-ring ${
           isValidSrc(img)
             ? 'aspect-[16/9] bg-neutral-secondary'
-            : 'h-[200px] border-2 border-dashed border-neutral-primary bg-neutral-tertiary hover:border-brand-strong hover:bg-brand-subtle'
+            : `h-[200px] border-2 border-dashed bg-neutral-tertiary hover:border-brand-strong hover:bg-brand-subtle ${error ? 'border-negative' : 'border-neutral-primary'}`
         }`}
       >
         {isValidSrc(img) ? (
@@ -139,6 +145,9 @@ const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
           type="file"
           id="imageUpload"
           accept="image/jpeg,image/png"
+          // 미리보기가 생기면 label 안 글이 이미지 대체 글뿐이라 이름을 직접 준다
+          aria-label="사진 등록"
+          aria-invalid={error || undefined}
           // 키보드로도 고를 수 있게 숨기기만 하고 포커스는 받는다. 포커스 표시는 바깥 label 이 그린다
           className="sr-only"
           onChange={handleImageChange}

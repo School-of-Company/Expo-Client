@@ -40,7 +40,7 @@ const CreateStepNav = ({
       <ol
         ref={listRef}
         aria-label="박람회 생성 단계"
-        className="relative flex flex-col gap-2 tablet:min-w-0 tablet:flex-1 tablet:flex-row tablet:overflow-x-auto"
+        className="relative flex flex-col gap-2 tablet:min-w-0 tablet:flex-1 tablet:flex-row tablet:overflow-x-auto tablet:p-4"
       >
         {titles.map((title, index) => {
           const isCurrent = index === step;
