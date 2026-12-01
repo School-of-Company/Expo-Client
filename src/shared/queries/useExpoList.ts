@@ -9,7 +9,7 @@ export const useExpoPage = () => {
   const searchParams = useSearchParams();
   const page = Math.max(1, Number(searchParams.get('page')) || 1);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isPending, isError, refetch } = useQuery({
     queryKey: ['expoList', 'page', page],
     queryFn: () => getExpoPage(page - 1),
   });
@@ -25,5 +25,6 @@ export const useExpoPage = () => {
     }
   }, [page, totalPages, router, searchParams]);
 
-  return { data, isLoading, isError, refetch, page };
+  // isPending: 아직 데이터가 없음(오프라인으로 멈춘 경우 포함). isLoading 은 그중 실제로 불러오는 중
+  return { data, isLoading, isPending, isError, refetch, page };
 };

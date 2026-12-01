@@ -2,8 +2,7 @@
 
 import React from 'react';
 import { toast } from 'react-toastify';
-import { XMark } from '@/shared/assets/icons';
-import { Button } from '@/shared/ui';
+import { DialogPanel, Icon } from '@/shared/ui';
 
 interface ShareTarget {
   label: string;
@@ -55,7 +54,7 @@ const toShareUrl = (expoId: string, target: ShareTarget) => {
   return `${window.location.origin}/application/${encodeURIComponent(expoId)}?${query}`;
 };
 
-export const SHARE_MODAL_TITLE = '공유할 폼을 선택하세요.';
+export const SHARE_MODAL_TITLE = '신청 주소 공유';
 
 /** 참가자에게 보낼 신청·설문 주소를 한 화면에서 골라 복사한다 */
 const ShareFormModal = ({
@@ -78,32 +77,39 @@ const ShareFormModal = ({
   };
 
   return (
-    <div className="w-[656px] rounded-sm bg-white p-28 mobile:p-20">
-      <div className="flex flex-col gap-40">
-        <div className="flex w-full justify-between">
-          <p className="text-h2b mobile:text-body1b">{SHARE_MODAL_TITLE}</p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="-m-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center"
-          >
-            <XMark />
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-          {SHARE_TARGETS.map((target) => (
-            <Button
-              key={target.label}
-              variant="white"
+    <DialogPanel
+      title={SHARE_MODAL_TITLE}
+      description="참가자에게 보낼 신청·설문 주소를 골라 복사하세요."
+      onClose={onClose}
+      size="xlarge"
+    >
+      <ul className="flex flex-col gap-8">
+        {SHARE_TARGETS.map((target) => (
+          <li key={target.label}>
+            <button
+              type="button"
               onClick={() => copy(target)}
+              className="interaction-press group flex w-full items-center gap-12 rounded-14 border-1 border-solid border-neutral-tertiary px-16 py-14 text-left transition-colors duration-150 hover:border-brand-primary hover:bg-brand-subtle focus-visible:shadow-ring"
             >
-              {target.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-    </div>
+              <Icon
+                name={
+                  target.formType === 'survey' ? 'faceSmile' : 'documentText'
+                }
+                size={20}
+                className="shrink-0 text-neutral-tertiary"
+              />
+              <span className="flex-1 text-label1 font-bold text-neutral-primary">
+                {target.label}
+              </span>
+              <span className="flex items-center gap-4 text-label2 font-medium text-neutral-tertiary group-hover:text-brand">
+                <Icon name="copy" size={16} />
+                주소 복사
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </DialogPanel>
   );
 };
 

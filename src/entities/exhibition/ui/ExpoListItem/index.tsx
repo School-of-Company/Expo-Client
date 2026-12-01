@@ -8,6 +8,7 @@ import { EXPO_MEMBER_ROLE_LABEL } from '@/shared/config';
 import { isValidSrc } from '@/shared/model';
 import { ExpoValid } from '@/shared/types/admin/type';
 import { ExpoMemberRole } from '@/shared/types/exhibition/member/type';
+import { Badge } from '@/shared/ui';
 
 interface Props {
   id: string;
@@ -41,7 +42,7 @@ const createdNames = (
   status: ExpoValid,
 ) => items.filter(([key]) => status[key]).map(([, name]) => name);
 
-/** 등록 폼 유형·프로그램 폼 수·설문 수를 한 줄로 보인다 */
+/** 등록 폼 유형 · 프로그램 폼 수 · 설문 수 */
 const FormStatus = ({
   status,
   programFormCount,
@@ -53,40 +54,57 @@ const FormStatus = ({
     ? createdNames(REGISTRATION_FORM_ITEMS, status)
     : null;
   const surveys = status ? createdNames(SURVEY_ITEMS, status) : null;
+  // 불러오는 중이거나 못 불러온 칸도 자리를 지켜 칸이 옮겨 다니지 않게 한다
   const items = [
-    registration &&
-      (registration.length
-        ? `등록 폼 ${registration.join('·')}`
-        : '등록 폼 없음'),
-    programFormCount === null
-      ? '프로그램 폼 확인 실패'
-      : programFormCount !== undefined && `프로그램 폼 ${programFormCount}개`,
-    surveys && `설문 ${surveys.length}개`,
-  ].filter((item): item is string => Boolean(item));
-
-  if (!items.length) return null;
-  const summary = [
-    registration && `등록 폼: ${registration.join(', ') || '없음'}`,
-    surveys && `설문: ${surveys.join(', ') || '없음'}`,
-  ]
-    .filter(Boolean)
-    .join(' / ');
+    {
+      label: '등록 폼',
+      value: registration
+        ? registration.length
+          ? registration.join('·')
+          : '없음'
+        : '–',
+    },
+    {
+      label: '프로그램 폼',
+      value:
+        programFormCount === null
+          ? '확인 실패'
+          : programFormCount === undefined
+            ? '–'
+            : `${programFormCount}개`,
+    },
+    { label: '설문', value: surveys ? `${surveys.length}개` : '–' },
+  ];
 
   return (
-    // 카드 높이가 고정이라 줄바꿈하지 않고 넘치면 말줄임한다
-    <p className="truncate text-caption2r text-gray-500" title={summary}>
+    <dl className="grid grid-cols-3 border-t-1 border-solid border-neutral-tertiary">
       {items.map((item, index) => (
-        <span key={item}>
-          {index > 0 && (
-            <span className="mx-6 text-gray-300" aria-hidden>
-              ·
-            </span>
-          )}
-          {item}
-        </span>
+        <div
+          key={item.label}
+          className={`flex flex-col gap-2 px-16 py-12 ${
+            index > 0 ? 'border-l-1 border-solid border-neutral-tertiary' : ''
+          }`}
+        >
+          <dt className="text-caption1 font-regular text-neutral-tertiary">
+            {item.label}
+          </dt>
+          <dd className="truncate text-label1 font-bold text-neutral-primary">
+            {item.value}
+          </dd>
+        </div>
       ))}
-    </p>
+    </dl>
   );
+};
+
+const formatDay = (day: string) => day.replaceAll('-', '.');
+
+/** 오늘 기준 진행 상태. 날짜 문자열(YYYY-MM-DD)끼리 비교한다 */
+const getPeriodStatus = (startedDay: string, finishedDay: string) => {
+  const today = new Date().toLocaleDateString('sv-SE');
+  if (today < startedDay) return { label: '예정', tone: 'cautionary' } as const;
+  if (today > finishedDay) return { label: '종료', tone: 'neutral' } as const;
+  return { label: '진행 중', tone: 'brand' } as const;
 };
 
 const ExpoListItem = ({
@@ -100,94 +118,52 @@ const ExpoListItem = ({
   programFormCount,
   myRole,
 }: Props) => {
-  const hasFormStatus = Boolean(formStatus) || programFormCount !== undefined;
-  const formatDate = (date: string) => {
-    const [, month, day] = date.split('-');
-    return `${month}.${day}`;
-  };
-
   // 주소 형식이 맞아도 불러오지 못하면(권한·삭제 등) 기본 이미지로 바꾼다
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const safeSrc =
     coverImage && isValidSrc(coverImage) && coverImage !== failedSrc
       ? coverImage
       : DefaultExpo;
+  const period = getPeriodStatus(startedDay, finishedDay);
 
   return (
     <Link
       href={`/admin/exhibition/detail/${id}`}
-      className="flex h-[150px] gap-22 rounded-sm border-1 border-solid border-gray-200 bg-white p-18"
+      className="interaction-press group flex w-full flex-col overflow-hidden rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary transition-shadow duration-200 hover:shadow-medium focus-visible:shadow-ring"
     >
-      <div
-        className="overflow-hidden rounded-sm"
-        style={{ width: 110, height: 110 }}
-      >
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-neutral-secondary">
         <Image
           src={safeSrc}
           onError={() => setFailedSrc(coverImage)}
-          alt="이미지 설명"
-          width={110}
-          height={110}
-          style={{
-            objectFit: 'cover',
-            objectPosition: 'center',
-            width: '110px',
-            height: '110px',
-          }}
+          alt=""
+          fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 340px"
+          className="object-cover"
         />
+        <span className="absolute left-12 top-12 rounded-8 bg-static-white shadow-xsmall">
+          <Badge tone={period.tone}>{period.label}</Badge>
+        </span>
       </div>
 
-      <div className="w-2/3">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <p
-              className="overflow-hidden text-caption1r text-main-400"
-              style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 1,
-                WebkitBoxOrient: 'vertical',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              행사기간 {formatDate(startedDay)} ~ {formatDate(finishedDay)}
-              {myRole && (
-                <span className="ml-8 text-gray-500">
-                  · 내 역할 {EXPO_MEMBER_ROLE_LABEL[myRole]}
-                </span>
-              )}
-            </p>
-            <p
-              className="overflow-hidden text-body1b text-black"
-              style={{
-                display: '-webkit-box',
-                WebkitLineClamp: 1,
-                WebkitBoxOrient: 'vertical',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {title}
-            </p>
-            <p
-              className="overflow-hidden text-body2r text-gray-300"
-              style={{
-                display: '-webkit-box',
-                // 생성 여부 줄이 들어가면 카드 높이에 맞춰 한 줄 줄인다
-                WebkitLineClamp: hasFormStatus ? 2 : 3,
-                WebkitBoxOrient: 'vertical',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {description}
-            </p>
-            {hasFormStatus && (
-              <FormStatus
-                status={formStatus}
-                programFormCount={programFormCount}
-              />
-            )}
-          </div>
-        </div>
+      <div className="flex flex-1 flex-col gap-6 p-16">
+        <p className="text-label2 font-medium text-neutral-tertiary">
+          {formatDay(startedDay)} ~ {formatDay(finishedDay)}
+          {myRole && (
+            <span className="text-neutral-quaternary">
+              {' '}
+              · 내 역할 {EXPO_MEMBER_ROLE_LABEL[myRole]}
+            </span>
+          )}
+        </p>
+        <h2 className="line-clamp-1 text-headline1 font-bold text-neutral-primary">
+          {title}
+        </h2>
+        <p className="line-clamp-2 min-h-40 whitespace-pre-line text-label1 font-regular text-neutral-tertiary">
+          {description}
+        </p>
       </div>
+
+      <FormStatus status={formStatus} programFormCount={programFormCount} />
     </Link>
   );
 };
