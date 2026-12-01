@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FieldArrayProps } from '@/shared/types/exhibition/type';
+import { Icon } from '@/shared/ui';
 import ExpoInput from '../ExpoInput';
 
 // 이보다 많으면 접은 채로 연다. 프로그램이 쌓여도 아래 입력까지 스크롤이 길어지지 않게 한다
@@ -31,13 +32,22 @@ const TrainingModule = ({
     <details
       id={getProgramSectionId(fieldName)}
       open={openByDefault}
-      className="w-full rounded-sm border-1 border-solid border-gray-200 px-[30px] py-[16px]"
+      className="group w-full overflow-hidden rounded-14 border-1 border-solid border-neutral-tertiary"
     >
-      <summary className="cursor-pointer select-none text-h3b text-black">
-        {title}
-        <span className="text-body4 ml-8 text-gray-500">{` (${fields.length})`}</span>
+      <summary className="interaction flex min-h-56 cursor-pointer select-none list-none items-center gap-8 px-20 py-12 transition-colors duration-150 focus-visible:shadow-ring [&::-webkit-details-marker]:hidden">
+        <span className="text-body1 font-bold text-neutral-primary">
+          {title}
+        </span>
+        <span className="text-body1 font-medium text-neutral-tertiary">
+          {fields.length}개
+        </span>
+        <Icon
+          name="chevronDown"
+          size={20}
+          className="ml-auto text-neutral-tertiary transition-transform duration-150 group-open:rotate-180"
+        />
       </summary>
-      <div className="w-full pt-16">
+      <div className="w-full border-t-1 border-solid border-neutral-tertiary px-20 pb-20 pt-16 mobile:px-16">
         <ExpoInput
           fields={fields}
           append={append}

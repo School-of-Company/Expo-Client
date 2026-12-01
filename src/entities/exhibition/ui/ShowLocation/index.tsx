@@ -1,6 +1,7 @@
 'use client';
 
 import { useAddressQuery } from '@/features/exhibition/detail';
+import { SectionHeader } from '@/shared/ui';
 
 interface Props {
   latitude: number;
@@ -12,12 +13,18 @@ const ShowLocation = ({ latitude, longitude, detailAddress }: Props) => {
   const { data: address } = useAddressQuery(latitude, longitude);
 
   return (
-    <div className="flex flex-col gap-[0.88rem]">
-      <p className="text-body1b text-gray-600">장소</p>
-      <ul className="text-body2r text-gray-400">
-        <li>주소 : {address || '주소를 찾을 수 없습니다.'}</li>
-        <li>상세주소 : {detailAddress}</li>
-      </ul>
+    <div className="flex flex-col gap-16">
+      <SectionHeader title="장소" />
+      <dl className="grid grid-cols-[72px_1fr] gap-x-16 gap-y-8 text-label1">
+        <dt className="font-medium text-neutral-tertiary">주소</dt>
+        <dd className="break-keep font-regular text-neutral-primary">
+          {address || '주소를 찾을 수 없습니다.'}
+        </dd>
+        <dt className="font-medium text-neutral-tertiary">상세주소</dt>
+        <dd className="break-keep font-regular text-neutral-primary">
+          {detailAddress || '-'}
+        </dd>
+      </dl>
     </div>
   );
 };

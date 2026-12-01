@@ -2,18 +2,21 @@
 
 import { ExhibitionForm } from '@/features/exhibition/common';
 import { useCreateExhibitionMutation } from '@/features/exhibition/create/model/useCreateExhibitionMutation';
+import { PageHeader, PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
 
 const CreateExhibition = () => {
   const { mutate, isPending, isSuccess } = useCreateExhibitionMutation();
 
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
-      <div className="flex flex-1 justify-center p-16">
-        <ExhibitionForm mutation={{ mutate, isPending, isSuccess }} />
-      </div>
-    </div>
+    <PageLayout header={<Header />}>
+      <PageHeader
+        back
+        title="박람회 생성하기"
+        description="단계별로 정보를 채우고 마지막 단계에서 박람회를 만드세요. 작성 중인 내용은 자동으로 저장됩니다."
+      />
+      <ExhibitionForm mutation={{ mutate, isPending, isSuccess }} />
+    </PageLayout>
   );
 };
 

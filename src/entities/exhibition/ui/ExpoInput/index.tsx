@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { XMark } from '@/shared/assets/icons';
 import {
   DATE_TIME_PATTERN,
   isDateTimeRangeInvalid,
@@ -7,7 +6,13 @@ import {
   PROGRAM_TITLE_MAX_LENGTH,
 } from '@/shared/config/validation';
 import { FieldArrayProps } from '@/shared/types/exhibition/type';
-import { AddItemButton } from '@/shared/ui';
+import {
+  AddItemButton,
+  Badge,
+  Button,
+  confirmDialog,
+  IconButton,
+} from '@/shared/ui';
 import Modal from '../Modal';
 
 const ExpoInput = ({
@@ -25,20 +30,24 @@ const ExpoInput = ({
 
   const items = watch(fieldName);
 
-  const handleRemove = (index: number) => {
+  const handleRemove = async (index: number) => {
     // 박람회 수정은 목록 전체 교체라 저장된 프로그램을 빼면 서버에서 삭제된다
     if (
       items[index]?.id != null &&
-      !window.confirm(
-        `'${items[index].title}' 프로그램을 목록에서 뺄까요?\n저장하면 이 프로그램이 삭제됩니다. 신청 이력이 있는 프로그램은 삭제할 수 없습니다.`,
-      )
+      !(await confirmDialog({
+        title: `'${items[index].title}' 프로그램을 목록에서 뺄까요?`,
+        description:
+          '저장하면 이 프로그램이 삭제됩니다. 신청 이력이 있는 프로그램은 삭제할 수 없습니다.',
+        confirmLabel: '목록에서 빼기',
+        tone: 'negative',
+      }))
     )
       return;
     remove(index);
   };
 
   return (
-    <div className="relative flex flex-col gap-[20px]">
+    <div className="relative flex flex-col gap-12">
       {editing !== null && (
         <Modal
           fieldName={fieldName}
@@ -57,16 +66,16 @@ const ExpoInput = ({
         />
       )}
       {fields.length > 0 && (
-        <div className="flex flex-col gap-12">
+        <ul className="flex flex-col gap-8">
           {fields.map((field, index) => (
-            <div
+            <li
               key={field.id}
-              className="flex items-center justify-between gap-8"
+              className="flex items-center justify-between gap-12 rounded-12 border-1 border-solid border-neutral-tertiary py-8 pl-12 pr-8"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-6">
-                <p className="text-body4 flex-shrink-0 text-gray-500">
+              <div className="flex min-w-0 flex-1 items-center gap-10">
+                <span className="flex h-24 w-24 flex-shrink-0 items-center justify-center rounded-8 bg-neutral-secondary text-caption1 font-bold text-neutral-tertiary">
                   {index + 1}
-                </p>
+                </span>
                 {/* 제목은 입력칸이 아니라 글자로 보여 준다. append 직후 첫 렌더에서도 field 값으로 채워진다 */}
                 <input
                   type="hidden"
@@ -77,13 +86,16 @@ const ExpoInput = ({
                       `프로그램명은 ${PROGRAM_TITLE_MAX_LENGTH}자 이하로 입력해주세요.`,
                   })}
                 />
-                <p className="text-body4 min-w-0 flex-1 truncate text-gray-500">
+                <p className="min-w-0 flex-1 truncate text-label1 font-medium text-neutral-primary">
                   {items[index]?.title || field.title}
                 </p>
                 {withPolicy && (
-                  <span className="flex-shrink-0 text-caption1r text-gray-400">
+                  <Badge
+                    size="xsmall"
+                    tone={items[index]?.policy ? 'brand' : 'neutral'}
+                  >
                     {items[index]?.policy ? '온라인 신청' : '신청 안 받음'}
-                  </span>
+                  </Badge>
                 )}
                 <input
                   type="hidden"
@@ -105,25 +117,27 @@ const ExpoInput = ({
                   })}
                 />
               </div>
-              <div className="flex flex-shrink-0 gap-7 mobile:gap-3">
-                <button
+              <div className="flex flex-shrink-0 items-center gap-4">
+                <Button
+                  appearance="outlined"
+                  color="assistive"
+                  size="small"
+                  fullWidth={false}
+                  aria-label={`${items[index]?.title || field.title} 수정`}
                   onClick={() => setEditing(index)}
-                  type="button"
-                  className="rounded-sm border-1 border-solid border-gray-200 px-3 py-1 text-body2r text-gray-300"
                 >
                   수정
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <IconButton
+                  icon="close"
+                  size="medium"
+                  label="목록에서 빼기"
                   onClick={() => handleRemove(index)}
-                  className="hover:cursor-pointer"
-                >
-                  <XMark />
-                </button>
+                />
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
       <AddItemButton onClick={() => setEditing('new')} />
     </div>

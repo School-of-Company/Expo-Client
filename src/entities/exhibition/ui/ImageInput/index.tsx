@@ -2,10 +2,9 @@ import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import { UseFormRegisterReturn, UseFormSetValue } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import { Picture } from '@/shared/assets/icons';
-import { COLORS } from '@/shared/config';
 import { isValidSrc } from '@/shared/model';
 import { ExhibitionFormData } from '@/shared/types/exhibition/type';
+import { Icon } from '@/shared/ui';
 import WarningMessage from '../WarningMessage';
 
 // 서버 ImageFileValidator 와 같은 규칙. 형식(415)·용량(413)·확장자·크기(400)가 어긋나면 서버가 거절한다
@@ -107,36 +106,45 @@ const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-8">
       <label
         htmlFor="imageUpload"
-        className={`relative flex h-[360px] w-full cursor-pointer items-center justify-center rounded-sm px-[30px] py-6 ${
-          isValidSrc(img) ? '' : 'border-2 border-dashed border-main-300'
+        className={`group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-16 transition-colors duration-150 has-[:focus-visible]:shadow-ring ${
+          isValidSrc(img)
+            ? 'aspect-[16/9] bg-neutral-secondary'
+            : 'h-[200px] border-2 border-dashed border-neutral-primary bg-neutral-tertiary hover:border-brand-strong hover:bg-brand-subtle'
         }`}
       >
         {isValidSrc(img) ? (
           <Image
             src={img!}
             alt="미리보기 이미지"
-            layout="fill"
-            objectFit="cover"
-            className="rounded-sm"
+            fill
+            sizes="(max-width: 767px) 100vw, 840px"
+            className="object-cover"
           />
         ) : (
-          <div className="text-h1 flex items-center justify-center gap-2 text-gray-300">
-            <Picture fill={COLORS.gray300} />
-            사진 가져오기
+          <div className="flex flex-col items-center justify-center gap-12">
+            <Icon
+              name="image"
+              size={28}
+              className="text-neutral-tertiary group-hover:text-brand"
+            />
+            <span className="text-body1 font-bold text-neutral-secondary group-hover:text-brand">
+              사진 가져오기
+            </span>
           </div>
         )}
         <input
           type="file"
           id="imageUpload"
           accept="image/jpeg,image/png"
-          className="hidden"
+          // 키보드로도 고를 수 있게 숨기기만 하고 포커스는 받는다. 포커스 표시는 바깥 label 이 그린다
+          className="sr-only"
           onChange={handleImageChange}
         />
       </label>
-      <WarningMessage text="이미지 등록시 750 × 360 사이즈로 등록해주세요" />
+      <WarningMessage text="목록·상세 화면에 16:9 비율로 보입니다. 1600 × 900 이상을 권장합니다 (최소 750 × 360)." />
     </div>
   );
 };

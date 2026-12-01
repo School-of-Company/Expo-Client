@@ -13,10 +13,11 @@ const DateButton = forwardRef<
       ref={ref}
       type="button"
       onClick={onClick}
-      className={`w-fit whitespace-nowrap rounded-sm border-1 border-solid px-10 py-8 text-caption1r ${
+      aria-pressed={selected}
+      className={`w-fit whitespace-nowrap rounded-12 border-1 border-solid px-10 py-8 text-label1 font-regular transition-colors duration-150 focus-visible:shadow-ring ${
         selected
-          ? 'border-main-600 bg-main-600 text-white'
-          : 'border-gray-200 bg-white text-main-600'
+          ? 'border-brand bg-brand text-static-white'
+          : 'border-neutral-secondary bg-neutral-primary text-brand'
       }`}
     >
       {date}
