@@ -7,7 +7,14 @@ import {
   PHONE_NUMBER_PATTERN,
   SMS_CODE_PATTERN,
 } from '@/shared/config/validation';
-import { Button, Input } from '@/shared/ui';
+import {
+  Button,
+  EmptyState,
+  FormField,
+  Icon,
+  Input,
+  TextButton,
+} from '@/shared/ui';
 import { formatExpiresAt } from '../../lib/formatExpiresAt';
 import { getExpoId } from '../../lib/getExpoId';
 import { getRedirectPath } from '../../lib/getRedirectPath';
@@ -110,27 +117,40 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
   return (
     <form
       method="POST"
-      className="space-y-[50px]"
+      className="flex flex-col gap-32"
       onSubmit={handleSubmit(onSubmit)}
     >
-      <div className="flex flex-col items-center gap-12 text-center">
-        <p className="text-body1b text-main-600 mobile:text-body2b">
-          프로그램 신청 및 QR 발급을 위한
-        </p>
-        <h1 className="text-h1m text-black mobile:text-h2b">
-          휴대전화 본인 인증
-        </h1>
-        <p className="mt-8 break-keep text-body2r text-gray-500 mobile:text-caption1r">
-          한 번 인증한 휴대전화 번호로 본인을 포함하여 최대 5명까지 프로그램을
-          신청할 수 있습니다.
-        </p>
+      <div className="flex flex-col gap-16">
+        <div className="flex flex-col gap-6">
+          <TextButton
+            color="assistive"
+            size="small"
+            leadingIcon="chevronLeft"
+            className="-ml-4 self-start"
+            onClick={() => router.back()}
+          >
+            뒤로
+          </TextButton>
+          <h1 className="text-title2 font-bold text-neutral-primary mobile:text-title3 mobile:font-bold">
+            휴대전화 본인 인증
+          </h1>
+          <p className="break-keep text-body1 font-regular text-neutral-tertiary mobile:text-label1 mobile:font-regular">
+            한 번 인증한 휴대전화 번호로 본인을 포함하여 최대 5명까지 프로그램을
+            신청할 수 있습니다. 프로그램 신청과 QR 발급에 쓰입니다.
+          </p>
+        </div>
       </div>
 
       {sessionState?.expired && (
         <p
           role="status"
-          className="rounded-sm border-1 border-solid border-gray-200 px-20 py-16 text-body2r text-gray-500"
+          className="flex items-start gap-8 rounded-12 bg-neutral-secondary px-16 py-14 text-label1 font-regular text-neutral-secondary"
         >
+          <Icon
+            name="clock"
+            size={20}
+            className="shrink-0 text-neutral-tertiary"
+          />
           인증 시간이 지났습니다. 다시 인증해 주세요.
         </p>
       )}
@@ -138,48 +158,66 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
       {session && (
         <div
           role="status"
-          className="flex items-center justify-between gap-16 rounded-sm border-1 border-solid border-main-600 px-20 py-16 mobile:flex-col mobile:items-start"
+          className="flex flex-col gap-16 rounded-16 bg-neutral-secondary p-20"
         >
-          <p className="text-body2r text-black">
+          <p className="flex items-start gap-8 break-keep text-body2 font-medium text-neutral-primary">
+            <Icon
+              name="circleCheckFill"
+              size={20}
+              className="mt-2 shrink-0 text-brand"
+            />
             이미 인증되어 있습니다. ({formatExpiresAt(session.expiresAt)}까지)
           </p>
-          <div className="flex shrink-0 gap-8">
+          <div className="flex gap-8">
             <Button
-              width="140px"
-              variant="white"
+              size="medium"
+              appearance="outlined"
+              color="assistive"
+              fullWidth={false}
+              className="flex-1"
               onClick={() => logoutSession()}
               disabled={isLoggingOut}
             >
               다른 번호로 인증
             </Button>
-            <Button width="120px" onClick={handleContinue}>
+            <Button
+              size="medium"
+              fullWidth={false}
+              className="flex-1"
+              onClick={handleContinue}
+            >
               계속하기
             </Button>
           </div>
         </div>
       )}
 
-      <div className="space-y-20">
-        <div className="space-y-8">
-          <p className="text-h3b text-black mobile:text-body1b">연락처</p>
-          <div className="flex gap-16 mobile:gap-8">
-            <Input
-              {...withDigitsOnly(
-                register('phoneNumber', {
-                  required: '연락처를 입력해주세요.',
-                  pattern: PHONE_NUMBER_PATTERN,
-                }),
-                normalizePhoneInput,
-              )}
-              type="tel"
-              inputMode="numeric"
-              placeholder="연락처는 - 빼고 입력해주세요"
-              disabled={isSmsVerified}
-              error={!!errors.phoneNumber}
-            />
+      <div className="flex flex-col gap-20">
+        <FormField label="연락처" error={errors.phoneNumber?.message}>
+          <div className="flex gap-8">
+            <div className="min-w-0 flex-1">
+              <Input
+                {...withDigitsOnly(
+                  register('phoneNumber', {
+                    required: '연락처를 입력해주세요.',
+                    pattern: PHONE_NUMBER_PATTERN,
+                  }),
+                  normalizePhoneInput,
+                )}
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="연락처는 - 빼고 입력해주세요"
+                disabled={isSmsVerified}
+                error={!!errors.phoneNumber}
+              />
+            </div>
             <Button
               onClick={handleSendSms}
-              width="120px"
+              appearance="outlined"
+              color="primary"
+              fullWidth={false}
+              className="min-w-[104px]"
               disabled={!phoneNumber || isSendingSms || isSmsVerified}
             >
               {isSmsVerified
@@ -189,15 +227,20 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
                   : '인증 번호'}
             </Button>
           </div>
-          {errors.phoneNumber && (
-            <p className="text-caption1r text-error">
-              {errors.phoneNumber.message}
-            </p>
-          )}
-        </div>
+        </FormField>
 
-        <div className="space-y-8">
-          <p className="text-h3b text-black mobile:text-body1b">인증 번호</p>
+        <FormField
+          label="인증 번호"
+          error={errors.code?.message}
+          trailing={
+            isSmsSent &&
+            !isSmsVerified && (
+              <span className="text-label2 font-bold text-brand">
+                남은 시간 {formatTimer(countdown.remainingSeconds)}
+              </span>
+            )
+          }
+        >
           <Input
             {...withDigitsOnly(
               register('code', {
@@ -213,20 +256,12 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
             disabled={!isSmsSent || isSmsVerified}
             error={!!errors.code}
           />
-          {errors.code && (
-            <p className="text-caption1r text-error">{errors.code.message}</p>
-          )}
-          {isSmsSent && !isSmsVerified && (
-            <p className="text-caption1r text-gray-500">
-              남은 시간 {formatTimer(countdown.remainingSeconds)}
-            </p>
-          )}
           {isSmsExpired && !isSmsVerified && (
-            <p role="status" className="text-caption1r text-error">
+            <p role="status" className="text-label2 font-regular text-negative">
               인증 번호 유효시간이 지났습니다. 다시 보내주세요.
             </p>
           )}
-        </div>
+        </FormField>
       </div>
 
       <Button
@@ -242,6 +277,7 @@ const VerificationFields = ({ expoId }: { expoId: string }) => {
 /** 박람회별로 세션을 발급하므로 박람회 ID 가 없으면 인증을 시작하지 않는다 */
 const PhoneVerificationForm = () => {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const expoId = getExpoId(
     searchParams.get('expoId'),
     searchParams.get('redirect'),
@@ -249,10 +285,24 @@ const PhoneVerificationForm = () => {
 
   if (!expoId) {
     return (
-      <p role="alert" className="text-center text-body1r text-gray-500">
-        박람회 정보가 없어 인증을 진행할 수 없습니다. 신청 화면에서 다시
-        시작해주세요.
-      </p>
+      <div role="alert">
+        <EmptyState
+          icon="circleExclamation"
+          title="박람회 정보가 없어 인증을 진행할 수 없습니다."
+          description="신청 화면에서 다시 시작해주세요."
+          action={
+            <Button
+              size="medium"
+              appearance="outlined"
+              color="assistive"
+              fullWidth={false}
+              onClick={() => router.back()}
+            >
+              이전 화면으로
+            </Button>
+          }
+        />
+      </div>
     );
   }
   return <VerificationFields expoId={expoId} />;

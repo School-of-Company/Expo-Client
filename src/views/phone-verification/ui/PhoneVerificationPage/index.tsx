@@ -3,13 +3,13 @@ import { PhoneVerificationForm } from '@/features/phone-verification';
 
 const PhoneVerificationPage = () => {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center">
-      <div className="w-full max-w-[792px] p-16">
+    <main className="flex min-h-screen flex-col items-center bg-background-primary px-20 pb-56 pt-[120px] mobile:pt-40">
+      <div className="w-full max-w-[480px]">
         <Suspense>
           <PhoneVerificationForm />
         </Suspense>
       </div>
-    </div>
+    </main>
   );
 };
 

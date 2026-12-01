@@ -1,6 +1,6 @@
 import { UseFormRegister, FieldErrors } from 'react-hook-form';
 import { SignUpData } from '@/shared/types/signup/type';
-import { Input } from '@/shared/ui';
+import { FormField, Input } from '@/shared/ui';
 
 interface EmailInputProps {
   register: UseFormRegister<SignUpData>;
@@ -8,8 +8,7 @@ interface EmailInputProps {
 }
 
 const EmailInput = ({ register, errors }: EmailInputProps) => (
-  <div className="space-y-8">
-    <p className="text-h3b text-black">이메일</p>
+  <FormField label="이메일" error={errors.email?.message}>
     <Input
       {...register('email', {
         required: '이메일을 입력해주세요.',
@@ -23,13 +22,11 @@ const EmailInput = ({ register, errors }: EmailInputProps) => (
         },
       })}
       type="email"
+      autoComplete="email"
       placeholder="이메일을 입력해주세요."
       error={!!errors.email}
     />
-    {errors.email && (
-      <p className="text-caption1r text-error">{errors.email.message}</p>
-    )}
-  </div>
+  </FormField>
 );
 
 export default EmailInput;

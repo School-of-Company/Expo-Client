@@ -29,8 +29,12 @@ const SignInForm = () => {
   );
 
   return (
-    <form method="POST" onSubmit={handleSubmit(onSubmit)}>
-      <div className="space-y-20">
+    <form
+      method="POST"
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-32"
+    >
+      <div className="flex flex-col gap-20">
         <IdInput register={register} errors={errors} />
         <PasswordInput
           register={register}
@@ -39,11 +43,13 @@ const SignInForm = () => {
           handlePasswordVisibilityToggle={handlePasswordVisibilityToggle}
         />
       </div>
-      <div className="mt-100">
-        <Button disabled={isPending || isSuccess || isLocked} type="submit">
-          로그인
-        </Button>
-      </div>
+      <Button
+        type="submit"
+        loading={isPending}
+        disabled={isSuccess || isLocked}
+      >
+        로그인
+      </Button>
     </form>
   );
 };
