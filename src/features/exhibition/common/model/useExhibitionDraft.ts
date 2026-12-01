@@ -7,6 +7,8 @@ const DRAFT_KEY = 'exhibitionCreateDraft';
 interface Draft {
   values: Partial<ExhibitionFormData>;
   step: number;
+  /** 가 본 가장 뒤 단계. 다시 열어도 단계 목록에서 그 단계까지 바로 오간다 */
+  maxStep?: number;
 }
 
 // 사생활 보호 모드 등에서 저장소가 막혀도 화면은 그대로 쓴다
@@ -43,6 +45,8 @@ export const useExhibitionDraft = ({
   enabled,
   step,
   setStep,
+  maxStep,
+  setMaxStep,
   watch,
   reset,
   defaultValues,
@@ -50,6 +54,8 @@ export const useExhibitionDraft = ({
   enabled: boolean;
   step: number;
   setStep: (step: number) => void;
+  maxStep: number;
+  setMaxStep: (step: number) => void;
   watch: UseFormWatch<ExhibitionFormData>;
   reset: UseFormReset<ExhibitionFormData>;
   defaultValues: ExhibitionFormData;
@@ -64,6 +70,7 @@ export const useExhibitionDraft = ({
     if (draft) {
       reset({ ...defaultValues, ...draft.values, image: '' });
       setStep(draft.step);
+      setMaxStep(Math.max(draft.step, draft.maxStep ?? 0));
       setRestored(true);
     }
     setReady(true);
@@ -75,17 +82,18 @@ export const useExhibitionDraft = ({
     const save = () => {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { image, ...values } = watch();
-      write({ values, step });
+      write({ values, step, maxStep });
     };
     save();
     const subscription = watch(save);
     return () => subscription.unsubscribe();
-  }, [enabled, ready, step, watch]);
+  }, [enabled, ready, step, maxStep, watch]);
 
   const discard = () => {
     clearExhibitionDraft();
     reset(defaultValues);
     setStep(0);
+    setMaxStep(0);
     setRestored(false);
   };
 

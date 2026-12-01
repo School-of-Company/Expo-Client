@@ -15,6 +15,8 @@ interface SelectDateInputProps {
   /** 스크롤 컨테이너 안에서 달력이 잘리지 않도록 body 로 띄울 때 사용 */
   portalId?: string;
   disabled?: boolean;
+  /** 한 FormField 안에 칸이 둘 이상일 때 칸마다 붙이는 이름 (예: 시작일) */
+  ariaLabel?: string;
 }
 
 interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -73,6 +75,7 @@ const SelectDateInput = ({
   emptyCenter = false,
   portalId,
   disabled,
+  ariaLabel,
 }: SelectDateInputProps) => {
   return (
     <div className="relative w-full">
@@ -86,6 +89,7 @@ const SelectDateInput = ({
             placeholder={placeholder}
             className={inputClassName}
             emptyCenter={emptyCenter}
+            aria-label={ariaLabel}
           />
         }
         wrapperClassName="w-full"

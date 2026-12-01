@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useModalDialog } from '@/shared/model';
+import { Button, DialogPanel, TextButton, Portal } from '@/shared/ui';
 
 const ConfirmDialog = ({
   onConfirm,
@@ -12,42 +13,43 @@ const ConfirmDialog = ({
 }) => {
   const dialogRef = useModalDialog({ onClose });
   return (
-    <div
-      className="fixed inset-0 z-20 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
-      onClick={onClose}
-    >
+    <Portal>
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="처음부터 작성 확인"
-        tabIndex={-1}
-        className="flex w-full max-w-[360px] flex-col items-center gap-16 rounded-sm bg-white p-24 outline-none"
-        onClick={(event) => event.stopPropagation()}
+        className="fixed inset-0 z-20 flex items-center justify-center bg-dimmer px-20"
+        onClick={onClose}
       >
-        <p className="text-h3b text-black">처음부터 작성할까요?</p>
-        <p className="break-keep text-center text-body2r text-gray-500">
-          작성하던 내용이 모두 지워집니다.
-        </p>
-        <div className="flex w-full gap-8">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 rounded-sm border-1 border-solid border-gray-200 py-12 text-body2b text-gray-600"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="flex-1 rounded-sm bg-main-600 py-12 text-body2b text-white"
-          >
-            지우기
-          </button>
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="처음부터 작성 확인"
+          tabIndex={-1}
+          className="flex w-full justify-center outline-none"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <DialogPanel
+            title="처음부터 작성할까요?"
+            description="작성하던 내용이 모두 지워집니다."
+            size="medium"
+            footer={
+              <>
+                <Button
+                  appearance="outlined"
+                  color="assistive"
+                  size="medium"
+                  onClick={onClose}
+                >
+                  취소
+                </Button>
+                <Button color="negative" size="medium" onClick={onConfirm}>
+                  지우기
+                </Button>
+              </>
+            }
+          />
         </div>
       </div>
-    </div>
+    </Portal>
   );
 };
 
@@ -56,13 +58,15 @@ const ResetDraftButton = ({ onReset }: { onReset: () => void }) => {
   const [isConfirming, setIsConfirming] = useState(false);
   return (
     <>
-      <button
-        type="button"
+      <TextButton
+        color="assistive"
+        size="small"
+        leadingIcon="refresh"
         onClick={() => setIsConfirming(true)}
-        className="text-caption1r text-main-600 underline"
+        className="min-h-44 w-full justify-center"
       >
         처음부터 작성
-      </button>
+      </TextButton>
       {isConfirming && (
         <ConfirmDialog
           onConfirm={() => {
