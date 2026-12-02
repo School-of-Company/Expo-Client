@@ -135,12 +135,16 @@ export const DialogField = ({
 
 export const DialogNote = ({
   tone = 'neutral',
+  role,
   children,
 }: {
   tone?: 'neutral' | 'negative';
+  /** 바뀌면 읽어 줘야 하는 안내(alert·status) */
+  role?: 'alert' | 'status';
   children: ReactNode;
 }) => (
   <p
+    role={role}
     className={`break-keep text-caption1 font-regular ${tone === 'negative' ? 'text-negative' : 'text-neutral-tertiary'}`}
   >
     {children}

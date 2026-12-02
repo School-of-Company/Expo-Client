@@ -26,12 +26,12 @@ const KakaoTemplatePanel = ({ template }: { template: KakaoTemplate }) => {
   const fixed = Object.entries(template.fixedVariables ?? {});
 
   return (
-    <div className="space-y-12 rounded-sm border-1 border-solid border-gray-200 px-16 py-12">
-      <p className="whitespace-pre-wrap text-body2r text-black">
+    <div className="flex flex-col gap-12 rounded-14 bg-neutral-secondary px-16 py-14">
+      <p className="whitespace-pre-wrap text-label1 text-neutral-primary">
         {template.content}
       </p>
       {(mappings.length > 0 || fixed.length > 0) && (
-        <dl className="space-y-4 text-caption1r text-gray-500">
+        <dl className="flex flex-col gap-4 text-caption1 text-neutral-tertiary">
           {mappings.map(([key, placeholder]) => (
             <div key={key} className="flex gap-8">
               <dt className="font-mono">{placeholder}</dt>
@@ -46,11 +46,11 @@ const KakaoTemplatePanel = ({ template }: { template: KakaoTemplate }) => {
           ))}
         </dl>
       )}
-      <p className="text-caption1r text-gray-400">
+      <p className="text-caption1 text-neutral-tertiary">
         변수 값은 신청 시점 정보로 서버가 채웁니다. 값이 없는 신청은
         미리보기에서 제외 사유로 표시됩니다.
       </p>
-      <p className="text-caption1r text-gray-400">
+      <p className="text-caption1 text-neutral-tertiary">
         카카오 알림톡과 같은 내용의 문자를 함께 보냅니다. 카카오톡을 받을 수
         없는 번호는 문자만 받습니다.
       </p>

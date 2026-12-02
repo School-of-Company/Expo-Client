@@ -41,7 +41,7 @@ import LedgerFilters from '../LedgerFilters';
 import LedgerTable from '../LedgerTable';
 
 const LINK_ACTION =
-  'interaction inline-flex h-32 items-center gap-2 rounded-8 px-6 text-label1 font-medium text-neutral-secondary';
+  'interaction inline-flex h-32 items-center gap-2 rounded-8 px-6 text-label1 font-medium text-neutral-secondary focus-visible:shadow-ring';
 
 const ApplicationLedger = () => {
   const router = useRouter();
@@ -138,6 +138,7 @@ const ApplicationLedger = () => {
     });
 
   const statusCounts = data?.statusCounts ?? {};
+  const hasListError = isError && (!data || isParticipantSourceError(error));
 
   return withLoading({
     isLoading: isLoading && !data,
@@ -215,8 +216,11 @@ const ApplicationLedger = () => {
                 expoDays={expoDays}
                 onReset={() => handleFilterChange(INITIAL_LEDGER_FILTER)}
               />
-              {!(isError && (!data || isParticipantSourceError(error))) && (
-                <div className="flex flex-wrap items-center justify-between gap-12">
+              {/* 오류여도 선택 해제·새로고침은 남긴다. 선택은 오류와 상관없이 유지된다 */}
+              <div className="flex flex-wrap items-center justify-between gap-12">
+                {hasListError ? (
+                  <span />
+                ) : (
                   <p className="text-label1 text-neutral-tertiary">
                     검색 결과{' '}
                     <span className="font-bold text-neutral-primary">
@@ -240,30 +244,30 @@ const ApplicationLedger = () => {
                     </span>
                     {' · '}취소 {statusCounts.CANCELLED ?? 0}
                   </p>
-                  <div className="flex items-center gap-8">
-                    {selected.size > 0 && (
-                      <TextButton
-                        size="small"
-                        color="assistive"
-                        leadingIcon="close"
-                        onClick={() => setSelected(new Map())}
-                      >
-                        선택 해제
-                      </TextButton>
-                    )}
-                    <RefreshStatus
-                      updatedAt={dataUpdatedAt}
-                      isFetching={isFetching}
-                      onRefresh={() => refetch()}
-                      intervalMs={LEDGER_REFRESH_MS}
-                      hasError={isError && !!data}
-                    />
-                  </div>
+                )}
+                <div className="flex items-center gap-8">
+                  {selected.size > 0 && (
+                    <TextButton
+                      size="small"
+                      color="assistive"
+                      leadingIcon="close"
+                      onClick={() => setSelected(new Map())}
+                    >
+                      선택 해제
+                    </TextButton>
+                  )}
+                  <RefreshStatus
+                    updatedAt={dataUpdatedAt}
+                    isFetching={isFetching}
+                    onRefresh={() => refetch()}
+                    intervalMs={LEDGER_REFRESH_MS}
+                    hasError={isError && !!data}
+                  />
                 </div>
-              )}
+              </div>
             </div>
           </div>
-          {isError && (!data || isParticipantSourceError(error)) ? (
+          {hasListError ? (
             <div className="p-20">
               <SectionError
                 message={getLedgerErrorMessage(

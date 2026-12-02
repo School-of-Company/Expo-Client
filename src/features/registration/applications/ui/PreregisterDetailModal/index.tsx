@@ -253,7 +253,7 @@ const PreregisterDetailModal = ({
               {row.createdAt ? formatDateTime(row.createdAt) : '기록 없음'}
             </DialogField>
             <DialogField label="행 ID">
-              {<span className="break-all">{data.key}</span>}
+              <span className="break-all">{data.key}</span>
             </DialogField>
           </dl>
         </DialogSection>

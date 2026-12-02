@@ -210,8 +210,6 @@ interface LedgerTableProps {
   onTogglePage: () => void;
   onRowClick: (row: LedgerViewRow) => void;
   footerActions?: ReactNode;
-  /** 표 카드 안 위쪽 도구 막대 */
-  toolbar?: ReactNode;
   /** 이미 카드 안에 있을 때 카드 틀 없이 그린다 */
   bare?: boolean;
   children: ReactNode;
@@ -227,7 +225,6 @@ const LedgerTable = ({
   onTogglePage,
   onRowClick,
   footerActions,
-  toolbar,
   bare,
   children,
 }: LedgerTableProps) => (
@@ -238,7 +235,6 @@ const LedgerTable = ({
     footerText="검색 결과"
     footerCount={totalCount}
     footerActions={footerActions}
-    toolbar={toolbar}
     bare={bare}
     maxHeight="none"
     minWidth="1040px"

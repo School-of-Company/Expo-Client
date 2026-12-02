@@ -186,7 +186,7 @@ const ApplicationDetailModal = ({
               {formatDateTime(row.createdAt)}
             </DialogField>
             <DialogField label="신청 ID">
-              {<span className="break-all">{row.id}</span>}
+              <span className="break-all">{row.id}</span>
             </DialogField>
           </dl>
         </DialogSection>
