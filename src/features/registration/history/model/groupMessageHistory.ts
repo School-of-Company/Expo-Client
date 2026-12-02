@@ -19,10 +19,10 @@ export const MESSAGE_HISTORY_TYPE_LABEL: Record<
 };
 
 const MESSAGE_HISTORY_TYPE_STYLE: Record<AdminMessageHistoryType, string> = {
-  REQUESTED: 'text-black',
-  SENT: 'text-main-600',
-  FAILED: 'text-error',
-  RETRIED: 'text-black',
+  REQUESTED: 'text-neutral-primary',
+  SENT: 'text-brand',
+  FAILED: 'text-negative',
+  RETRIED: 'text-neutral-primary',
 };
 
 const isMessageHistoryType = (type: string): type is AdminMessageHistoryType =>
@@ -35,7 +35,7 @@ export const getMessageHistoryTypeLabel = (type: string) =>
 export const getMessageHistoryTypeStyle = (type: string) =>
   isMessageHistoryType(type)
     ? MESSAGE_HISTORY_TYPE_STYLE[type]
-    : 'text-gray-500';
+    : 'text-neutral-tertiary';
 
 /** 화면 행. 표는 id 를 키로 쓰므로 eventId 를 옮겨 둔다 */
 export type MessageHistoryRow = AdminMessageHistoryItem & { id: string };

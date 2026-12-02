@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Card } from '@/shared/ui';
 import {
   RegistrationTable,
   SectionError,
@@ -67,7 +68,7 @@ const COLUMNS: TableColumn<ActivityRow>[] = [
     key: 'application',
     label: '신청',
     render: ({ applicationId }) => (
-      <p title={`신청 ${applicationId}`} className="break-all text-caption1r">
+      <p title={`신청 ${applicationId}`} className="break-all text-caption1">
         {applicationId.slice(0, 8)}
       </p>
     ),
@@ -78,10 +79,10 @@ const COLUMNS: TableColumn<ActivityRow>[] = [
     // 서버 participant 는 현재 User 정보라 처리 당시 값과 다를 수 있다
     render: ({ participantId, participant }) => (
       <div>
-        <p className="break-words text-black">
+        <p className="break-words font-medium text-neutral-primary">
           {participant?.name ?? `참가자 #${participantId}`}
         </p>
-        <p className="text-caption1r text-gray-400">
+        <p className="text-caption1 text-neutral-quaternary">
           #{participantId} · {participant ? '현재 정보' : '정보 없음'}
         </p>
       </div>
@@ -94,10 +95,10 @@ const COLUMNS: TableColumn<ActivityRow>[] = [
     // definition 은 제출 당시 스냅샷이다. 누락 필드는 서버가 채우지 않으므로 현재 회차로 보완한다
     render: ({ programType, programId, definition, currentTitle }) => (
       <div>
-        <p className="break-words text-black">
+        <p className="break-words font-medium text-neutral-primary">
           {definition?.title ?? currentTitle ?? `프로그램 #${programId}`}
         </p>
-        <p className="text-caption1r text-gray-400">
+        <p className="text-caption1 text-neutral-quaternary">
           {PROGRAM_TYPE_LABEL[programType] ?? programType}
           {definition?.startedAt &&
             ` · ${formatDefinitionSchedule(definition.startedAt, definition.endedAt ?? null)}`}
@@ -126,7 +127,7 @@ const COLUMNS: TableColumn<ActivityRow>[] = [
       <p
         className={
           !row.actorType || row.actorType === 'UNKNOWN'
-            ? 'text-gray-300'
+            ? 'text-neutral-quaternary'
             : undefined
         }
       >
@@ -203,51 +204,57 @@ const ApplicationActivitySection = ({
   const formatCount = (value: number | undefined) =>
     value === undefined ? '-' : value.toLocaleString();
 
+  const filters = (
+    <ApplicationActivityFilters
+      filter={filter}
+      sessions={sessions ?? []}
+      onChange={setFilter}
+    />
+  );
+
   return (
-    <section className="space-y-16">
-      <div className="space-y-8">
-        <div className="grid grid-cols-4 gap-12 mobile:grid-cols-2">
-          <StatCard
-            label="전체 이력"
-            value={formatCount(counts?.total)}
-            unit="건"
-            emphasis
-          />
-          <StatCard
-            label="신청"
-            value={formatCount(counts?.APPLIED)}
-            unit="건"
-          />
-          <StatCard
-            label="취소"
-            value={formatCount(counts?.CANCELLED)}
-            unit="건"
-          />
-          <StatCard
-            label="승급"
-            value={formatCount(counts?.PROMOTED)}
-            unit="건"
-          />
-        </div>
+    <section className="flex flex-col gap-16">
+      <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:gap-12">
+        <StatCard
+          label="전체 이력"
+          value={formatCount(counts?.total)}
+          unit="건"
+          emphasis
+        />
+        <StatCard label="신청" value={formatCount(counts?.APPLIED)} unit="건" />
+        <StatCard
+          label="취소"
+          value={formatCount(counts?.CANCELLED)}
+          unit="건"
+        />
+        <StatCard
+          label="승급"
+          value={formatCount(counts?.PROMOTED)}
+          unit="건"
+        />
       </div>
 
-      <ApplicationActivityFilters
-        filter={filter}
-        sessions={sessions ?? []}
-        onChange={setFilter}
-      />
-
-      {isRangeInvalid ? (
-        <p role="alert" className="text-body2r text-error">
-          시작 일시는 종료 일시보다 앞서야 합니다.
-        </p>
-      ) : isError && !data ? (
-        <SectionError
-          message={getActivityErrorMessage(error)}
-          onRetry={() => refetch()}
-        />
+      {isRangeInvalid || (isError && !data) ? (
+        <Card padding="none">
+          <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+            {filters}
+          </div>
+          <div className="p-20">
+            {isRangeInvalid ? (
+              <p role="alert" className="text-label1 font-medium text-negative">
+                시작 일시는 종료 일시보다 앞서야 합니다.
+              </p>
+            ) : (
+              <SectionError
+                message={getActivityErrorMessage(error)}
+                onRetry={() => refetch()}
+              />
+            )}
+          </div>
+        </Card>
       ) : (
         <RegistrationTable
+          toolbar={filters}
           columns={COLUMNS}
           rows={rows}
           emptyText={

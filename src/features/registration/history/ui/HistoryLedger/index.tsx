@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useState } from 'react';
 import { withLoading } from '@/shared/hocs';
-import { NavigationBar } from '@/shared/ui';
+import { Card, NavigationBar } from '@/shared/ui';
 import {
   RegistrationTable,
   SectionError,
@@ -65,7 +65,7 @@ const COLUMNS: TableColumn<AdminChangeHistoryItem>[] = [
     label: '처리자',
     render: ({ adminId }) =>
       adminId === null ? (
-        <span className="text-gray-300">미기록</span>
+        <span className="text-neutral-quaternary">미기록</span>
       ) : (
         `관리자 #${adminId}`
       ),
@@ -107,10 +107,18 @@ const HistoryLedger = () => {
     [router, searchParams],
   );
 
+  const filters = (
+    <HistoryFilters
+      filter={filter}
+      onChange={handleFilterChange}
+      onReset={() => handleFilterChange(INITIAL_HISTORY_FILTER)}
+    />
+  );
+
   return withLoading({
     isLoading: isLoading && !data,
     children: (
-      <div className="flex w-full min-w-0 max-w-[1200px] flex-1 flex-col space-y-20">
+      <div className="flex w-full min-w-0 flex-1 flex-col gap-20">
         {/* 세 이력을 쌓지 않고 탭으로 하나씩 보여 준다. 숨긴 탭도 그려 둬서 조건·불러온 목록이 유지된다 */}
         <SegmentTabs
           ariaLabel="행정 이력 구분"
@@ -123,24 +131,31 @@ const HistoryLedger = () => {
           <ApplicationActivitySection expoId={expoId} />
         </div>
 
-        <section hidden={tab !== 'change'} className="space-y-16">
-          <HistoryFilters
-            filter={filter}
-            onChange={handleFilterChange}
-            onReset={() => handleFilterChange(INITIAL_HISTORY_FILTER)}
-          />
-
-          {isRangeInvalid ? (
-            <p role="alert" className="text-body2r text-error">
-              시작 일시는 종료 일시보다 앞서야 합니다.
-            </p>
-          ) : isError && !data ? (
-            <SectionError
-              message={getHistoryErrorMessage(error)}
-              onRetry={() => refetch()}
-            />
+        <section hidden={tab !== 'change'}>
+          {isRangeInvalid || (isError && !data) ? (
+            <Card padding="none">
+              <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+                {filters}
+              </div>
+              <div className="p-20">
+                {isRangeInvalid ? (
+                  <p
+                    role="alert"
+                    className="text-label1 font-medium text-negative"
+                  >
+                    시작 일시는 종료 일시보다 앞서야 합니다.
+                  </p>
+                ) : (
+                  <SectionError
+                    message={getHistoryErrorMessage(error)}
+                    onRetry={() => refetch()}
+                  />
+                )}
+              </div>
+            </Card>
           ) : (
             <RegistrationTable
+              toolbar={filters}
               columns={COLUMNS}
               rows={data?.items ?? []}
               emptyText="조건에 맞는 변경 이력이 없습니다."
