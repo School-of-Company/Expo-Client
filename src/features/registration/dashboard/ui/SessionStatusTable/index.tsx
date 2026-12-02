@@ -44,8 +44,8 @@ const COLUMNS: TableColumn<SessionStatusRow>[] = [
     flex: 2.4,
     render: (row) => (
       <>
-        <p className="truncate text-black">{row.title}</p>
-        <p className="text-caption2r">
+        <p className="truncate font-medium text-neutral-primary">{row.title}</p>
+        <p className="text-caption1 font-regular">
           {PROGRAM_TYPE_LABEL[row.programType]} ·{' '}
           {formatDefinitionSchedule(row.startedAt, row.endedAt)}
         </p>
@@ -55,24 +55,27 @@ const COLUMNS: TableColumn<SessionStatusRow>[] = [
   {
     key: 'capacity',
     label: '정원',
+    align: 'right',
     render: ({ policy, startedAt }) =>
       policy ? (
         <>
           <p>{policy.capacity}</p>
           {policy.preRegistrationCapacity != null && (
-            <p className="text-caption2r">
+            <p className="text-caption1 font-regular">
               사전 {policy.preRegistrationCapacity} · 현장{' '}
               {policy.onsiteCapacity ?? 0}
             </p>
           )}
-          <p className="text-caption2r">
+          <p className="text-caption1 font-regular">
             대기 {policy.waitingCapacity}
             {policy.closed && ' · 마감'}
           </p>
         </>
       ) : startedAt !== null ? (
         // 현재 회차인데 정책이 없다. 정원 0·마감으로 보이지 않게 구분한다
-        <span className="text-caption1r text-gray-500">모집 설정 필요</span>
+        <span className="text-label1 text-neutral-tertiary">
+          모집 설정 필요
+        </span>
       ) : (
         '-'
       ),
@@ -80,9 +83,10 @@ const COLUMNS: TableColumn<SessionStatusRow>[] = [
   {
     key: 'confirmed',
     label: '확정',
+    align: 'right',
     flex: 0.7,
     render: (row) => (
-      <span className="text-main-600">
+      <span className="text-brand">
         {count(row, (s) => s.statusCounts.CONFIRMED)}
       </span>
     ),
@@ -90,18 +94,21 @@ const COLUMNS: TableColumn<SessionStatusRow>[] = [
   {
     key: 'waiting',
     label: '대기',
+    align: 'right',
     flex: 0.7,
     render: (row) => count(row, (s) => s.statusCounts.WAITING),
   },
   {
     key: 'cancelled',
     label: '취소',
+    align: 'right',
     flex: 0.7,
     render: (row) => count(row, (s) => s.statusCounts.CANCELLED),
   },
   {
     key: 'participants',
     label: '고유 참가자',
+    align: 'right',
     flex: 0.9,
     render: (row) => count(row, (s) => s.uniqueParticipants),
   },
@@ -115,7 +122,7 @@ const COLUMNS: TableColumn<SessionStatusRow>[] = [
         <>
           <p>{attendance.attendeeCount}</p>
           {attendance.firstEntryTime && (
-            <p className="text-caption2r">
+            <p className="text-caption1 font-regular">
               {attendance.firstEntryTime} ~ {attendance.lastEntryTime}
             </p>
           )}
@@ -190,7 +197,7 @@ const SessionStatusTable = ({
 
   return (
     <>
-      <p className="mb-8 text-caption1r text-gray-400">
+      <p className="px-24 pb-16 text-caption1 text-neutral-tertiary mobile:px-16">
         출석은 접수 상태·필터와 무관하게 회차에 실제 입실한 전체 인원이며,
         시간은 입실 범위(HH:mm)입니다. 확정·대기·취소는 신청 건수입니다.
       </p>
@@ -200,6 +207,7 @@ const SessionStatusTable = ({
         emptyText="등록된 회차가 없습니다."
         footerText="회차"
         footerCount={rows.length}
+        bare
         maxHeight="420px"
         minWidth="900px"
         onRowClick={({ id }) =>

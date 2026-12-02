@@ -18,12 +18,12 @@ export const CHANGE_TYPE_LABEL: Record<AdminChangeType, string> = {
 };
 
 export const CHANGE_TYPE_STYLE: Record<AdminChangeType, string> = {
-  PROGRAM_CREATE: 'text-main-600',
-  PROGRAM_UPDATE: 'text-black',
-  PROGRAM_DELETE: 'text-error',
-  SESSION_CREATE: 'text-main-600',
-  SESSION_UPDATE: 'text-black',
-  SESSION_DELETE: 'text-error',
+  PROGRAM_CREATE: 'text-brand',
+  PROGRAM_UPDATE: 'text-neutral-primary',
+  PROGRAM_DELETE: 'text-negative',
+  SESSION_CREATE: 'text-brand',
+  SESSION_UPDATE: 'text-neutral-primary',
+  SESSION_DELETE: 'text-negative',
 };
 
 // 서버가 이력에 남기는 대상 유형 (Expo-Expo-Server history.record 호출부)
@@ -41,7 +41,7 @@ export const getChangeTypeLabel = (type: string) =>
   isChangeType(type) ? CHANGE_TYPE_LABEL[type] : type;
 
 export const getChangeTypeStyle = (type: string) =>
-  isChangeType(type) ? CHANGE_TYPE_STYLE[type] : 'text-gray-500';
+  isChangeType(type) ? CHANGE_TYPE_STYLE[type] : 'text-neutral-tertiary';
 
 export const getTargetTypeLabel = (targetType: string) =>
   TARGET_TYPE_LABEL[targetType] ?? targetType;

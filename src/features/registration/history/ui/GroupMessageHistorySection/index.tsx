@@ -58,7 +58,7 @@ const COLUMNS: TableColumn<MessageHistoryRow>[] = [
         전체 {counts.total} · 도착 {counts.delivered} · 접수 {counts.accepted} ·
         대기 {counts.pending}
         {counts.failed > 0 && (
-          <span className="text-error"> · 실패 {counts.failed}</span>
+          <span className="text-negative"> · 실패 {counts.failed}</span>
         )}
         {counts.unknown > 0 && ` · 결과 불명 ${counts.unknown}`}
         {counts.missing > 0 && ` · 누락 ${counts.missing}`}
@@ -97,7 +97,7 @@ const GroupMessageHistorySection = ({
   } = useAdminMessageHistory(expoId);
 
   return (
-    <section className="space-y-16">
+    <section className="flex flex-col gap-16">
       {isError && !rows ? (
         <SectionError
           message={getMessageHistoryErrorMessage(error)}

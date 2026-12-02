@@ -1,5 +1,6 @@
 'use client';
 
+import { TextButton } from '@/shared/ui';
 import { DateTimeInput, RegistrationSelect } from '../../../common';
 import { AdminChangeType } from '../../api/adminChangeHistoryApi';
 import {
@@ -20,6 +21,7 @@ const HistoryFilters = ({ filter, onChange, onReset }: HistoryFiltersProps) => {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)_auto] items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
       <RegistrationSelect
+        size="medium"
         ariaLabel="변경 유형"
         value={filter.type}
         onChange={(type) => update({ type: type as AdminChangeType | '' })}
@@ -32,23 +34,34 @@ const HistoryFilters = ({ filter, onChange, onReset }: HistoryFiltersProps) => {
         ]}
       />
       <div className="space-y-6">
-        <p className="text-caption1r text-gray-500">시작 (포함)</p>
+        <p className="text-label2 font-medium text-neutral-tertiary">
+          시작 (포함)
+        </p>
         <DateTimeInput
+          size="medium"
           value={filter.from}
           onChange={(from) => update({ from })}
         />
       </div>
       <div className="space-y-6">
-        <p className="text-caption1r text-gray-500">종료 (미포함)</p>
-        <DateTimeInput value={filter.to} onChange={(to) => update({ to })} />
+        <p className="text-label2 font-medium text-neutral-tertiary">
+          종료 (미포함)
+        </p>
+        <DateTimeInput
+          size="medium"
+          value={filter.to}
+          onChange={(to) => update({ to })}
+        />
       </div>
-      <button
-        type="button"
+      <TextButton
+        size="small"
+        color="assistive"
+        leadingIcon="reset"
+        className="justify-self-start"
         onClick={onReset}
-        className="whitespace-nowrap px-8 py-12 text-body2r text-gray-500 underline"
       >
         초기화
-      </button>
+      </TextButton>
     </div>
   );
 };

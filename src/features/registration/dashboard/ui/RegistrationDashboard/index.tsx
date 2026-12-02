@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { ReactNode, useMemo, useState } from 'react';
 import { ApiError } from '@/shared/libs/http/apiError';
-import { Loading } from '@/shared/ui';
+import { Card, Icon, Loading, SectionHeader } from '@/shared/ui';
 import {
   RefreshStatus,
   scheduleQueryKeys,
@@ -44,41 +44,13 @@ const PROGRAM_VIEW_OPTIONS: { value: ProgramView; label: string }[] = [
   { value: 'preregister', label: '사전등록 회차' },
 ];
 
-const Section = ({
-  title,
-  description,
-  href,
-  children,
-}: {
-  title: string;
-  description?: string;
-  /** 같은 내용을 더 자세히 보는 화면 */
-  href?: string;
-  children: ReactNode;
-}) => (
-  <section className="min-w-0 space-y-16">
-    <div className="flex items-end justify-between gap-16">
-      <div className="min-w-0 space-y-6">
-        <p className="text-h3b text-black">{title}</p>
-        {description && (
-          <p className="text-caption1r text-gray-400">{description}</p>
-        )}
-      </div>
-      {href && (
-        <Link
-          href={href}
-          className="shrink-0 whitespace-nowrap text-body2r text-main-600 underline mobile:text-caption1r"
-        >
-          전체 보기
-        </Link>
-      )}
-    </div>
-    {children}
-  </section>
+/** 카드 가장자리까지 붙는 표 위의 안내·오류를 카드 여백에 맞춘다 */
+const Padded = ({ children }: { children: ReactNode }) => (
+  <div className="px-24 pb-16 mobile:px-16">{children}</div>
 );
 
 const SectionLoading = () => (
-  <div className="flex justify-center py-40">
+  <div className="flex justify-center px-24 py-40">
     <Loading />
   </div>
 );
@@ -123,7 +95,7 @@ const RegistrationDashboard = () => {
   );
 
   return (
-    <div className="flex w-full max-w-[1200px] flex-1 flex-col space-y-30 overflow-y-auto">
+    <div className="flex w-full flex-col gap-24">
       <div className="space-y-12">
         {/* 박람회 이름은 위쪽 모니터링 머리에 있어 갱신 상태만 둔다 */}
         <div className="flex justify-end">
@@ -136,7 +108,7 @@ const RegistrationDashboard = () => {
           />
         </div>
         {/* 신청 요약 4개와 운영 지표 4개를 한 덩어리로 두어 한 화면에 보이게 한다 */}
-        <div className="grid grid-cols-4 gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
+        <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:gap-12">
           <SummaryCards
             programCount={programCount}
             sessionCount={sessions.data?.length ?? null}
@@ -157,73 +129,104 @@ const RegistrationDashboard = () => {
         )}
       </div>
 
-      <Section
-        title="프로그램별 신청 현황"
-        description="프로그램 회차 신청 기준입니다. 회차별 상세에서 행을 누르면 그 회차의 접수 관리대장으로 이동합니다."
-        href={routes.applications}
-      >
-        {preregister.isError && !preregister.data ? (
-          <SectionError
-            message={getSummaryErrorMessage(
-              preregister.error,
-              '사전등록 인원을 불러오지 못했습니다.',
-            )}
-            onRetry={() => preregister.refetch()}
+      <Card padding="none" className="min-w-0 overflow-hidden">
+        <div className="flex flex-col gap-16 px-24 pb-16 pt-24 mobile:px-16 mobile:pt-20">
+          <SectionHeader
+            title="프로그램별 신청 현황"
+            description="프로그램 회차 신청 기준입니다. 회차별 상세에서 행을 누르면 그 회차의 접수 관리대장으로 이동합니다."
+            action={
+              <Link
+                href={routes.applications}
+                className="inline-flex h-32 items-center gap-2 whitespace-nowrap rounded-8 text-label1 font-bold text-brand hover:opacity-70"
+              >
+                전체 보기
+                <Icon name="chevronRightSmall" size={20} />
+              </Link>
+            }
           />
-        ) : (
-          preregister.data && <PreregisterBanner summary={preregister.data} />
-        )}
-        <SegmentTabs
-          ariaLabel="신청 현황 보기"
-          value={programView}
-          options={PROGRAM_VIEW_OPTIONS}
-          onChange={setProgramView}
-        />
+          {preregister.isError && !preregister.data ? (
+            <SectionError
+              message={getSummaryErrorMessage(
+                preregister.error,
+                '사전등록 인원을 불러오지 못했습니다.',
+              )}
+              onRetry={() => preregister.refetch()}
+            />
+          ) : (
+            preregister.data && <PreregisterBanner summary={preregister.data} />
+          )}
+          <SegmentTabs
+            ariaLabel="신청 현황 보기"
+            value={programView}
+            options={PROGRAM_VIEW_OPTIONS}
+            onChange={setProgramView}
+          />
+        </div>
         {programView === 'preregister' ? (
           preregister.data ? (
-            <div className="space-y-12">
+            <>
               {preregisterSessions.isError && (
-                <p role="status" className="text-caption1r text-gray-400">
-                  사전등록 회차 정보를 불러오지 못해 회차 번호로 표시합니다.
-                  대기 정원 적용은 회차 정보를 불러온 뒤 할 수 있습니다.
-                </p>
+                <Padded>
+                  <p
+                    role="status"
+                    className="text-label1 text-neutral-quaternary"
+                  >
+                    사전등록 회차 정보를 불러오지 못해 회차 번호로 표시합니다.
+                    대기 정원 적용은 회차 정보를 불러온 뒤 할 수 있습니다.
+                  </p>
+                </Padded>
               )}
               <PreregisterSessionTable
                 expoId={expoId}
                 summaries={preregister.data.sessions}
                 sessions={preregisterSessions.data}
               />
-              <details className="rounded-sm bg-gray-100 px-16 py-8">
-                <summary className="cursor-pointer text-caption1b text-gray-600">
-                  집계 기준
-                </summary>
-                <p className="pt-6 text-caption1r text-gray-500">
-                  행사 사전등록 기준 고유 인원입니다. 대표자와 동행자를 각각 한
-                  명으로 세며, 대기는 확정 전 일행 기준입니다. 선두 일행이 빈
-                  확정석보다 많으면 순서대로 승급하기 위해 대기 승급이 멈춥니다.
-                  대기 정원이 미적용인 회차는 대기를 받지 않으므로 현재 회차
-                  대기 정원을 적용해야 합니다.
-                </p>
-              </details>
-            </div>
+              <div className="border-t-1 border-solid border-neutral-tertiary px-24 py-16 mobile:px-16">
+                <details className="group rounded-12 bg-neutral-secondary px-16 py-12">
+                  <summary className="flex cursor-pointer list-none items-center gap-6 text-label1 font-bold text-neutral-secondary">
+                    <Icon name="circleInfo" size={18} />
+                    <span className="flex-1">집계 기준</span>
+                    <Icon
+                      name="chevronDown"
+                      size={16}
+                      className="group-open:rotate-180"
+                    />
+                  </summary>
+                  <p className="pt-8 text-label1 text-neutral-tertiary">
+                    행사 사전등록 기준 고유 인원입니다. 대표자와 동행자를 각각
+                    한 명으로 세며, 대기는 확정 전 일행 기준입니다. 선두 일행이
+                    빈 확정석보다 많으면 순서대로 승급하기 위해 대기 승급이
+                    멈춥니다. 대기 정원이 미적용인 회차는 대기를 받지 않으므로
+                    현재 회차 대기 정원을 적용해야 합니다.
+                  </p>
+                </details>
+              </div>
+            </>
           ) : (
             !preregister.isError && <SectionLoading />
           )
         ) : sessions.isError && !sessions.data ? (
-          <SectionError
-            message={
-              sessions.error instanceof ApiError
-                ? sessions.error.message
-                : '회차 목록을 불러오지 못했습니다.'
-            }
-            onRetry={() => sessions.refetch()}
-          />
+          <Padded>
+            <SectionError
+              message={
+                sessions.error instanceof ApiError
+                  ? sessions.error.message
+                  : '회차 목록을 불러오지 못했습니다.'
+              }
+              onRetry={() => sessions.refetch()}
+            />
+          </Padded>
         ) : sessions.data ? (
-          <div>
+          <>
             {summary.isError && (
-              <p role="status" className="mb-8 text-caption1r text-gray-400">
-                신청·출석 집계를 불러오지 못해 정원만 표시합니다.
-              </p>
+              <Padded>
+                <p
+                  role="status"
+                  className="text-label1 text-neutral-quaternary"
+                >
+                  신청·출석 집계를 불러오지 못해 정원만 표시합니다.
+                </p>
+              </Padded>
             )}
             {programView === 'program' ? (
               <ProgramStatusTable
@@ -236,11 +239,11 @@ const RegistrationDashboard = () => {
                 summaries={summary.data?.sessions ?? null}
               />
             )}
-          </div>
+          </>
         ) : (
           <SectionLoading />
         )}
-      </Section>
+      </Card>
     </div>
   );
 };

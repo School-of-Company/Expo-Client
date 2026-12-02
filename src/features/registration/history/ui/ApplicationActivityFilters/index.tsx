@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TextButton } from '@/shared/ui';
 import { SearchInput } from '@/shared/ui/SearchInput';
 import { DateTimeInput, RegistrationSelect } from '../../../common';
 import { ProgramSessionDefinition } from '../../../common/api/ledgerApi';
@@ -50,9 +51,11 @@ const ApplicationActivityFilters = ({
 
   return (
     <div className="space-y-12">
-      <div className="grid grid-cols-4 items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
+      <div className="grid grid-cols-5 items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
         <div className="col-span-2 space-y-6 mobile:col-span-1">
-          <p className="text-caption1r text-gray-500">참가자 검색</p>
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            참가자 검색
+          </p>
           <SearchInput
             label="참가자 이름·연락처 검색"
             placeholder="참가자 이름·연락처 (현재 정보)"
@@ -63,8 +66,11 @@ const ApplicationActivityFilters = ({
           />
         </div>
         <div className="col-span-2 space-y-6 mobile:col-span-1">
-          <p className="text-caption1r text-gray-500">프로그램·회차</p>
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            프로그램·회차
+          </p>
           <RegistrationSelect
+            size="medium"
             ariaLabel="프로그램·회차"
             value={filter.session}
             onChange={(session) => update({ session })}
@@ -78,8 +84,11 @@ const ApplicationActivityFilters = ({
           />
         </div>
         <div className="space-y-6">
-          <p className="text-caption1r text-gray-500">처리 후 상태</p>
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            처리 후 상태
+          </p>
           <RegistrationSelect
+            size="medium"
             ariaLabel="처리 후 상태"
             value={filter.status}
             onChange={(status) => update({ status })}
@@ -95,8 +104,11 @@ const ApplicationActivityFilters = ({
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)_auto] items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
         <div className="space-y-6">
-          <p className="text-caption1r text-gray-500">처리유형</p>
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            처리유형
+          </p>
           <RegistrationSelect
+            size="medium"
             ariaLabel="처리유형"
             value={filter.action}
             onChange={(action) =>
@@ -111,32 +123,42 @@ const ApplicationActivityFilters = ({
           />
         </div>
         <div className="space-y-6">
-          <p className="text-caption1r text-gray-500">처리일 시작 (포함)</p>
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            처리일 시작 (포함)
+          </p>
           <DateTimeInput
+            size="medium"
             value={filter.from}
             onChange={(from) => update({ from })}
           />
         </div>
         <div className="space-y-6">
-          <p className="text-caption1r text-gray-500">처리일 종료 (미포함)</p>
-          <DateTimeInput value={filter.to} onChange={(to) => update({ to })} />
+          <p className="text-label2 font-medium text-neutral-tertiary">
+            처리일 종료 (미포함)
+          </p>
+          <DateTimeInput
+            size="medium"
+            value={filter.to}
+            onChange={(to) => update({ to })}
+          />
         </div>
         <div className="flex items-center gap-8">
           <button
             type="button"
             onClick={() => update({ action: 'CANCELLED' })}
             disabled={isCancelledOnly}
-            className="whitespace-nowrap rounded-sm border-1 border-solid border-gray-200 px-12 py-12 text-body2r text-gray-500 disabled:border-main-600 disabled:text-main-600"
+            className="h-40 whitespace-nowrap rounded-12 border-1 border-solid border-neutral-secondary px-12 text-label1 font-bold text-neutral-secondary disabled:border-brand-strong disabled:bg-brand-subtle disabled:text-brand"
           >
             취소 이력만 보기
           </button>
-          <button
-            type="button"
+          <TextButton
+            size="small"
+            color="assistive"
+            leadingIcon="reset"
             onClick={() => onChange(INITIAL_ACTIVITY_FILTER)}
-            className="whitespace-nowrap px-8 py-12 text-body2r text-gray-500 underline"
           >
             초기화
-          </button>
+          </TextButton>
         </div>
       </div>
     </div>

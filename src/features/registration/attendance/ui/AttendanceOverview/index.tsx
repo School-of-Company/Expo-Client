@@ -3,7 +3,7 @@
 import { ReactNode, useMemo, useState } from 'react';
 import { normalizeExpoId } from '@/shared/config';
 import { useExcelDownload } from '@/shared/model';
-import { Loading } from '@/shared/ui';
+import { Button, Card, Icon, Loading, SectionHeader } from '@/shared/ui';
 import {
   formatDateWithWeekday,
   RefreshStatus,
@@ -27,15 +27,22 @@ import RecentAttendanceTable from '../RecentAttendanceTable';
 
 const Section = ({
   title,
+  bleed = false,
   children,
 }: {
   title: string;
+  /** 목록·표를 카드 가장자리까지 붙인다 */
+  bleed?: boolean;
   children: ReactNode;
 }) => (
-  <section className="min-w-0 space-y-12">
-    <p className="text-body1b text-black">{title}</p>
-    {children}
-  </section>
+  <Card padding="none" className="min-w-0 overflow-hidden">
+    <SectionHeader
+      level={3}
+      title={title}
+      className="px-20 pb-12 pt-20 mobile:px-16"
+    />
+    <div className={bleed ? '' : 'px-20 pb-20 mobile:px-16'}>{children}</div>
+  </Card>
 );
 
 // 이보다 날짜가 많으면 버튼 대신 드롭다운으로 고른다
@@ -45,18 +52,26 @@ const MAX_DAY_BUTTONS = 7;
 const QueryContent = <T,>({
   query,
   errorText,
+  inset = false,
   children,
 }: {
   query: { data?: T; isError: boolean; refetch: () => unknown };
   errorText: string;
+  /** 카드 가장자리에 붙는 칸이면 오류에 카드 여백을 준다 */
+  inset?: boolean;
   children: (data: T) => ReactNode;
 }) => {
   if (query.data !== undefined) return <>{children(query.data)}</>;
-  if (query.isError)
-    return <SectionError message={errorText} onRetry={query.refetch} />;
+  const padding = inset ? 'px-20 pb-20 mobile:px-16' : '';
   return (
-    <div className="flex justify-center py-40">
-      <Loading />
+    <div className={padding}>
+      {query.isError ? (
+        <SectionError message={errorText} onRetry={query.refetch} />
+      ) : (
+        <div className="flex justify-center py-40">
+          <Loading />
+        </div>
+      )}
     </div>
   );
 };
@@ -87,23 +102,30 @@ const AttendanceOverview = () => {
   ];
 
   return (
-    <div className="flex w-full flex-col space-y-24">
-      <div className="space-y-16">
+    <div className="flex w-full flex-col gap-24">
+      <div className="flex flex-col gap-16">
         <div className="flex flex-wrap items-center justify-between gap-12">
           {days.length > MAX_DAY_BUTTONS ? (
             // 행사 기간이 길면 버튼이 여러 줄을 차지하므로 같은 선택지를 드롭다운으로 보여 준다
-            <select
-              aria-label="조회 날짜"
-              value={day}
-              onChange={(e) => setSelectedDay(e.target.value)}
-              className="h-44 w-[220px] rounded-sm border-1 border-solid border-gray-200 bg-white px-12 text-body2b text-black mobile:w-full"
-            >
-              {dayOptions.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+            <div className="relative w-[220px] mobile:w-full">
+              <select
+                aria-label="조회 날짜"
+                value={day}
+                onChange={(e) => setSelectedDay(e.target.value)}
+                className="h-44 w-full appearance-none rounded-12 border-1 border-solid border-neutral-secondary bg-neutral-primary pl-12 pr-40 text-label1 font-bold text-neutral-primary outline-none focus:border-brand-strong focus:shadow-ring"
+              >
+                {dayOptions.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <Icon
+                name="chevronDown"
+                size={20}
+                className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-neutral-tertiary"
+              />
+            </div>
           ) : (
             days.length > 0 && (
               <SegmentTabs
@@ -115,20 +137,6 @@ const AttendanceOverview = () => {
             )
           )}
           <div className="flex flex-wrap items-center gap-12">
-            {/* 고른 날짜의 기록을 받고, 전체 기록이면 기간을 생략해 박람회 전체를 받는다 */}
-            <button
-              type="button"
-              disabled={isExporting || !normalizeExpoId(expoId)}
-              onClick={() =>
-                downloadExcel({
-                  path: `/excel/entry-records/${normalizeExpoId(expoId)}`,
-                  params: isAll ? undefined : { from: day, to: day },
-                })
-              }
-              className="rounded-sm border-1 border-solid border-gray-200 px-12 py-6 text-caption1b text-gray-700 disabled:text-gray-300"
-            >
-              {isExporting ? '받는 중...' : '입장 기록 엑셀'}
-            </button>
             <RefreshStatus
               updatedAt={summary.updatedAt}
               isFetching={summary.isFetching}
@@ -136,6 +144,23 @@ const AttendanceOverview = () => {
               intervalMs={ATTENDANCE_REFRESH_MS}
               hasError={summary.isError && Boolean(data)}
             />
+            {/* 고른 날짜의 기록을 받고, 전체 기록이면 기간을 생략해 박람회 전체를 받는다 */}
+            <Button
+              appearance="outlined"
+              color="assistive"
+              size="small"
+              fullWidth={false}
+              leadingIcon="download"
+              disabled={isExporting || !normalizeExpoId(expoId)}
+              onClick={() =>
+                downloadExcel({
+                  path: `/excel/entry-records/${normalizeExpoId(expoId)}`,
+                  params: isAll ? undefined : { from: day, to: day },
+                })
+              }
+            >
+              {isExporting ? '받는 중...' : '입장 기록 엑셀'}
+            </Button>
           </div>
         </div>
 
@@ -149,7 +174,7 @@ const AttendanceOverview = () => {
             <Loading />
           </div>
         ) : (
-          <div className="grid grid-cols-4 gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
+          <div className="grid grid-cols-4 gap-16 tablet:grid-cols-2 mobile:gap-12">
             <StatCard
               label="누적 입장 처리"
               value={data.totals.entered.toLocaleString()}
@@ -181,66 +206,65 @@ const AttendanceOverview = () => {
             />
           </div>
         )}
-        <p className="break-keep text-caption1r text-gray-400">
+        <p className="break-keep text-caption1 text-neutral-quaternary">
           {isAll && '전체 기록은 박람회 전체 기간 집계입니다. '}
           기록상 체류는 퇴장 미스캔 등으로 실제 현장 인원과 다를 수 있습니다.
         </p>
       </div>
 
-      <div className="grid grid-cols-[2fr_1fr] gap-24 tablet:grid-cols-1">
-        <Section title="시간대별 입·퇴장 추이">
-          <QueryContent
-            query={activity.hourly}
-            errorText="시간대별 입·퇴장 건수를 불러오지 못했습니다."
-          >
-            {(points) => (
-              <div className="rounded-sm border-1 border-solid border-gray-200 px-24 py-20 mobile:px-16">
-                <HourlyTrendChart data={points} />
-              </div>
-            )}
-          </QueryContent>
-        </Section>
-        <Section title="입장 방식별 현황">
-          {data ? (
-            <CountList
-              items={getEntryMethodCounts(data)}
-              emptyText="입장 기록이 없습니다."
-            />
-          ) : (
-            <p className="text-body2r text-gray-400">
-              {summary.isError
-                ? '집계를 불러오지 못했습니다.'
-                : '불러오는 중...'}
-            </p>
-          )}
-        </Section>
-      </div>
-
-      <div className="grid grid-cols-[2fr_1fr] gap-24 tablet:grid-cols-1">
-        <Section title="최근 입·퇴장 기록">
-          <QueryContent
-            query={activity.recent}
-            errorText="최근 입·퇴장 기록을 불러오지 못했습니다."
-          >
-            {(records) => <RecentAttendanceTable rows={records} />}
-          </QueryContent>
-        </Section>
-        <Section title="스캐너별 입장 처리">
-          <QueryContent
-            query={activity.scanners}
-            errorText="스캐너별 입장 처리 건수를 불러오지 못했습니다."
-          >
-            {(scanners) => (
+      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-24 tablet:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-24">
+          <Section title="시간대별 입·퇴장 추이">
+            <QueryContent
+              query={activity.hourly}
+              errorText="시간대별 입·퇴장 건수를 불러오지 못했습니다."
+            >
+              {(points) => <HourlyTrendChart data={points} />}
+            </QueryContent>
+          </Section>
+          <Section title="최근 입·퇴장 기록" bleed>
+            <QueryContent
+              inset
+              query={activity.recent}
+              errorText="최근 입·퇴장 기록을 불러오지 못했습니다."
+            >
+              {(records) => <RecentAttendanceTable rows={records} />}
+            </QueryContent>
+          </Section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-24">
+          <Section title="입장 방식별 현황" bleed>
+            {data ? (
               <CountList
-                items={scanners.map(({ scanner, entered }) => ({
-                  label: scanner,
-                  count: entered,
-                }))}
-                emptyText="스캐너 이름이 기록된 입장 처리가 없습니다."
+                items={getEntryMethodCounts(data)}
+                emptyText="입장 기록이 없습니다."
               />
+            ) : (
+              <p className="px-20 pb-20 text-label1 text-neutral-quaternary mobile:px-16">
+                {summary.isError
+                  ? '집계를 불러오지 못했습니다.'
+                  : '불러오는 중...'}
+              </p>
             )}
-          </QueryContent>
-        </Section>
+          </Section>
+          <Section title="스캐너별 입장 처리" bleed>
+            <QueryContent
+              inset
+              query={activity.scanners}
+              errorText="스캐너별 입장 처리 건수를 불러오지 못했습니다."
+            >
+              {(scanners) => (
+                <CountList
+                  items={scanners.map(({ scanner, entered }) => ({
+                    label: scanner,
+                    count: entered,
+                  }))}
+                  emptyText="스캐너 이름이 기록된 입장 처리가 없습니다."
+                />
+              )}
+            </QueryContent>
+          </Section>
+        </div>
       </div>
     </div>
   );
