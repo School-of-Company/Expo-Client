@@ -13,8 +13,8 @@ const PADDING = { top: 16, right: 16, bottom: 32, left: 40 };
 const GRID_COUNT = 4;
 
 const SERIES = [
-  { key: 'entered', label: '입장', stroke: 'var(--color-main-600)' },
-  { key: 'exited', label: '퇴장', stroke: 'var(--color-gray-400)' },
+  { key: 'entered', label: '입장', color: 'text-brand' },
+  { key: 'exited', label: '퇴장', color: 'text-neutral-quaternary' },
 ] as const;
 
 // 눈금이 1·2·5 단위로 떨어지도록 최댓값을 올린다
@@ -78,11 +78,10 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
         {SERIES.map((series) => (
           <span
             key={series.key}
-            className="flex items-center gap-6 text-caption1r text-gray-500"
+            className="flex items-center gap-6 text-caption1 text-neutral-tertiary"
           >
             <span
-              className="h-[2px] w-16 rounded-full"
-              style={{ backgroundColor: series.stroke }}
+              className={`h-2 w-16 rounded-full bg-current ${series.color}`}
             />
             {series.label}
           </span>
@@ -108,14 +107,14 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
                     x2={width - PADDING.right}
                     y1={y(value)}
                     y2={y(value)}
-                    stroke="var(--color-gray-100)"
+                    className="stroke-disable"
                   />
                   <text
                     x={PADDING.left - 8}
                     y={y(value)}
                     textAnchor="end"
                     dominantBaseline="middle"
-                    className="fill-gray-400 text-caption2r"
+                    className="fill-neutral-quaternary text-caption1"
                   >
                     {value.toLocaleString()}
                   </text>
@@ -130,7 +129,7 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
                   x={x(index)}
                   y={HEIGHT - 8}
                   textAnchor="middle"
-                  className="fill-gray-400 text-caption2r"
+                  className="fill-neutral-quaternary text-caption1"
                 >
                   {hour}시
                 </text>
@@ -143,15 +142,15 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
                 x2={x(activeIndex)}
                 y1={PADDING.top}
                 y2={PADDING.top + plotHeight}
-                stroke="var(--color-gray-300)"
+                className="stroke-neutral-quaternary"
               />
             )}
 
             {SERIES.map((series) => (
-              <g key={series.key}>
+              <g key={series.key} className={series.color}>
                 <polyline
                   fill="none"
-                  stroke={series.stroke}
+                  stroke="currentColor"
                   strokeWidth={2}
                   strokeLinejoin="round"
                   strokeLinecap="round"
@@ -166,8 +165,8 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
                     cx={x(activeIndex!)}
                     cy={y(active[series.key])}
                     r={4}
-                    fill={series.stroke}
-                    stroke="var(--color-white)"
+                    fill="currentColor"
+                    className="stroke-static-white"
                     strokeWidth={2}
                   />
                 )}
@@ -192,19 +191,18 @@ const HourlyTrendChart = ({ data }: { data: HourlyPoint[] }) => {
         {active && (
           <div
             aria-hidden
-            className="pointer-events-none absolute top-0 space-y-4 rounded-sm border-1 border-solid border-gray-200 bg-white px-12 py-8 text-caption1r text-gray-500"
+            className="pointer-events-none absolute top-0 space-y-4 rounded-12 border-1 border-solid border-neutral-secondary bg-neutral-primary px-12 py-8 text-label1 text-neutral-tertiary"
             style={{
               left: Math.min(x(activeIndex!) + 12, Math.max(0, width - 120)),
             }}
           >
-            <p className="text-caption1b text-black">
+            <p className="font-bold text-neutral-primary">
               {active.hour}:00 ~ {active.hour + 1}:00
             </p>
             {SERIES.map((series) => (
               <p key={series.key} className="flex items-center gap-6">
                 <span
-                  className="h-[2px] w-8 rounded-full"
-                  style={{ backgroundColor: series.stroke }}
+                  className={`h-2 w-8 rounded-full bg-current ${series.color}`}
                 />
                 {series.label} {active[series.key].toLocaleString()}건
               </p>
