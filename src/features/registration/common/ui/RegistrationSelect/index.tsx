@@ -1,4 +1,4 @@
-import { ArrowDown } from '@/shared/assets/icons';
+import { Icon } from '@/shared/ui';
 
 interface Option {
   value: string;
@@ -9,9 +9,15 @@ interface RegistrationSelectProps {
   value: string;
   options: Option[];
   onChange: (value: string) => void;
-  size?: 'default' | 'small';
+  size?: 'default' | 'medium' | 'small';
   ariaLabel?: string;
 }
+
+const SIZE = {
+  default: 'h-48 rounded-14 pl-14 pr-40 text-body2',
+  medium: 'h-40 rounded-12 pl-12 pr-40 text-label1',
+  small: 'h-34 rounded-10 pl-8 pr-24 text-label1',
+};
 
 /** shared Input 과 같은 테두리·여백을 쓰는 select */
 const RegistrationSelect = ({
@@ -27,11 +33,7 @@ const RegistrationSelect = ({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onClick={(e) => e.stopPropagation()}
-      className={`w-full cursor-pointer appearance-none rounded-sm border-1 border-solid border-gray-200 bg-white text-black outline-none duration-200 focus:border-main-600 ${
-        size === 'small'
-          ? 'h-[34px] pl-8 pr-24 text-body2r'
-          : 'py-12 pl-16 pr-40 text-body2r'
-      }`}
+      className={`w-full cursor-pointer appearance-none truncate border-1 border-solid border-neutral-secondary bg-neutral-primary font-regular text-neutral-primary outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring ${SIZE[size]}`}
     >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
@@ -39,11 +41,11 @@ const RegistrationSelect = ({
         </option>
       ))}
     </select>
-    <span
-      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 ${size === 'small' ? 'right-4 scale-75' : 'right-12'}`}
-    >
-      <ArrowDown />
-    </span>
+    <Icon
+      name="chevronDown"
+      size={size === 'small' ? 16 : 20}
+      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 text-neutral-tertiary ${size === 'small' ? 'right-4' : 'right-12'}`}
+    />
   </div>
 );
 

@@ -1,18 +1,16 @@
 'use client';
 
 import { RegistrationDashboard } from '@/features/registration/dashboard';
+import { PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
 import { RegistrationTabs } from '@/widgets/registration';
 
 const RegistrationDashboardPage = () => {
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
+    <PageLayout header={<Header />}>
       <RegistrationTabs />
-      <div className="flex flex-1 justify-center p-16">
-        <RegistrationDashboard />
-      </div>
-    </div>
+      <RegistrationDashboard />
+    </PageLayout>
   );
 };
 
