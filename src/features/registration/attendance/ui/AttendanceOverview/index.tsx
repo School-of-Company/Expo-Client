@@ -36,7 +36,11 @@ const Section = ({
   children: ReactNode;
 }) => (
   <Card padding="none" className="min-w-0 overflow-hidden">
-    <SectionHeader title={title} className="px-20 pb-12 pt-20 mobile:px-16" />
+    <SectionHeader
+      level={3}
+      title={title}
+      className="px-20 pb-12 pt-20 mobile:px-16"
+    />
     <div className={bleed ? '' : 'px-20 pb-20 mobile:px-16'}>{children}</div>
   </Card>
 );
@@ -59,15 +63,15 @@ const QueryContent = <T,>({
 }) => {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   const padding = inset ? 'px-20 pb-20 mobile:px-16' : '';
-  if (query.isError)
-    return (
-      <div className={padding}>
-        <SectionError message={errorText} onRetry={query.refetch} />
-      </div>
-    );
   return (
-    <div className={`flex justify-center py-40 ${padding}`}>
-      <Loading />
+    <div className={padding}>
+      {query.isError ? (
+        <SectionError message={errorText} onRetry={query.refetch} />
+      ) : (
+        <div className="flex justify-center py-40">
+          <Loading />
+        </div>
+      )}
     </div>
   );
 };
