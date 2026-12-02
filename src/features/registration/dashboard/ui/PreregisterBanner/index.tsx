@@ -60,27 +60,27 @@ const PreregisterBanner = ({
   const hasUnclassified = unclassified.confirmed + unclassified.waiting > 0;
 
   return (
-    <div className="grid grid-cols-[auto_1fr_1fr] divide-x-1 divide-solid divide-gray-200 rounded-sm border-1 border-solid border-gray-200 tablet:grid-cols-1 tablet:divide-x-0 tablet:divide-y-1">
-      <div className="flex items-center px-24 py-16 mobile:px-16">
-        <p className="whitespace-nowrap text-body1b text-black">
+    <div className="grid grid-cols-[auto_1fr_1fr] divide-x-1 divide-solid divide-neutral-tertiary rounded-14 bg-neutral-tertiary tablet:grid-cols-1 tablet:divide-x-0 tablet:divide-y-1">
+      <div className="flex items-center px-20 py-14">
+        <p className="whitespace-nowrap text-label1 font-bold text-neutral-primary">
           사전등록 {summary.sessions.length}개 회차
         </p>
       </div>
-      <div className="flex items-center px-24 py-16 mobile:px-16">
-        <p className="text-body2r text-gray-500">
+      <div className="flex items-center px-20 py-14">
+        <p className="break-keep text-label1 text-neutral-tertiary">
           확정{' '}
-          <span className="text-body1b text-main-600">
+          <span className="text-headline1 font-bold text-brand">
             {summary.confirmedUniqueParticipants.toLocaleString()}
           </span>
           명 / 대기{' '}
-          <span className="text-body1b text-black">
+          <span className="text-headline1 font-bold text-neutral-primary">
             {summary.waitingParticipants.toLocaleString()}
           </span>
           명 · 확정 전 예약 {summary.pendingReservations.toLocaleString()}건
         </p>
       </div>
-      <div className="flex items-center px-24 py-16 mobile:px-16">
-        <p className="text-body2r text-gray-500">
+      <div className="flex items-center px-20 py-14">
+        <p className="break-keep text-label1 text-neutral-tertiary">
           교원 외 {formatCount(others)} · 교원·예비교사 {formatCount(teacher)}
           {hasUnclassified && ` · 직업 미분류 ${formatCount(unclassified)}`}
         </p>

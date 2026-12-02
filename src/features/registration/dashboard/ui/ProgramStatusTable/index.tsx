@@ -19,30 +19,36 @@ const COLUMNS: TableColumn<ProgramGroup>[] = [
     flex: 2.6,
     render: ({ title, programType }) => (
       <>
-        <p className="truncate text-black">{title}</p>
-        <p className="text-caption2r">{PROGRAM_TYPE_LABEL[programType]}</p>
+        <p className="truncate font-medium text-neutral-primary">{title}</p>
+        <p className="text-caption1 font-regular">
+          {PROGRAM_TYPE_LABEL[programType]}
+        </p>
       </>
     ),
   },
   {
     key: 'sessionCount',
     label: '회차수',
+    align: 'right',
     flex: 0.7,
     render: ({ sessionCount }) => sessionCount,
   },
   {
     key: 'capacity',
     label: '전체 정원',
+    align: 'right',
     flex: 0.8,
     // 정책이 없는 회차는 정원에 넣지 않으므로, 정원 0 이나 마감으로 보이지 않게 따로 알린다
     render: ({ capacity, sessionCount, unsetSessionCount }) =>
       unsetSessionCount === sessionCount ? (
-        <span className="text-caption1r text-gray-500">모집 설정 필요</span>
+        <span className="text-label1 text-neutral-tertiary">
+          모집 설정 필요
+        </span>
       ) : (
         <>
           <p>{capacity.toLocaleString()}</p>
           {unsetSessionCount > 0 && (
-            <p className="text-caption2r">
+            <p className="text-caption1 font-regular">
               모집 설정 필요 {unsetSessionCount}회차 제외
             </p>
           )}
@@ -52,16 +58,16 @@ const COLUMNS: TableColumn<ProgramGroup>[] = [
   {
     key: 'confirmed',
     label: '확정',
+    align: 'right',
     flex: 0.7,
     render: ({ confirmed }) => (
-      <span className="text-main-600">
-        {confirmed?.toLocaleString() ?? '-'}
-      </span>
+      <span className="text-brand">{confirmed?.toLocaleString() ?? '-'}</span>
     ),
   },
   {
     key: 'waitingCapacity',
     label: '대기 정원',
+    align: 'right',
     flex: 0.8,
     render: ({ waitingCapacity, sessionCount, unsetSessionCount }) =>
       unsetSessionCount === sessionCount
@@ -71,6 +77,7 @@ const COLUMNS: TableColumn<ProgramGroup>[] = [
   {
     key: 'waiting',
     label: '대기',
+    align: 'right',
     flex: 0.7,
     render: ({ waiting }) => waiting?.toLocaleString() ?? '-',
   },
@@ -94,7 +101,7 @@ const ProgramStatusTable = ({
 
   return (
     <>
-      <p className="mb-8 text-caption1r text-gray-400">
+      <p className="px-24 pb-16 text-caption1 text-neutral-tertiary mobile:px-16">
         같은 묶음(groupId)의 회차를 한 프로그램으로 묶었습니다. 묶음이 없는
         회차는 따로 표시하며, 확정·대기는 회차별 신청 건수의 합입니다.
       </p>
@@ -104,6 +111,7 @@ const ProgramStatusTable = ({
         emptyText="등록된 프로그램이 없습니다."
         footerText="프로그램"
         footerCount={rows.length}
+        bare
         maxHeight="420px"
         // 대시보드 왼쪽 칸(1280px 화면에서 약 690px)에 다 들어가게 한다. 더 좁으면 가로로 넘긴다
         minWidth="600px"
