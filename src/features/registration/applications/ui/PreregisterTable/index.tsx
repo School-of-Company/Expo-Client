@@ -31,6 +31,8 @@ interface PreregisterTableProps {
   footerActions?: ReactNode;
   /** 표 카드 안 위쪽 도구 막대 */
   toolbar?: ReactNode;
+  /** 이미 카드 안에 있을 때 카드 틀 없이 그린다 */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -44,6 +46,7 @@ const PreregisterTable = ({
   onTogglePage,
   footerActions,
   toolbar,
+  bare,
   children,
 }: PreregisterTableProps) => {
   const columns: TableColumn<PreregisterRow>[] = [
@@ -139,6 +142,7 @@ const PreregisterTable = ({
       onToggleAll={onTogglePage}
       footerActions={footerActions}
       toolbar={toolbar}
+      bare={bare}
     >
       {children}
     </RegistrationTable>

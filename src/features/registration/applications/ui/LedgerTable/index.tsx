@@ -212,6 +212,8 @@ interface LedgerTableProps {
   footerActions?: ReactNode;
   /** 표 카드 안 위쪽 도구 막대 */
   toolbar?: ReactNode;
+  /** 이미 카드 안에 있을 때 카드 틀 없이 그린다 */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -226,6 +228,7 @@ const LedgerTable = ({
   onRowClick,
   footerActions,
   toolbar,
+  bare,
   children,
 }: LedgerTableProps) => (
   <RegistrationTable
@@ -236,6 +239,7 @@ const LedgerTable = ({
     footerCount={totalCount}
     footerActions={footerActions}
     toolbar={toolbar}
+    bare={bare}
     maxHeight="none"
     minWidth="1040px"
     selectedIds={selectedIds}

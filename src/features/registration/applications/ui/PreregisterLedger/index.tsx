@@ -4,8 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { withLoading } from '@/shared/hocs';
 import { toKstLocal } from '@/shared/libs/kstDateTime';
-import { NavigationBar } from '@/shared/ui';
-import SmallButton from '@/shared/ui/SmallButton';
+import { Button, Card, NavigationBar, TextButton } from '@/shared/ui';
 import {
   RefreshStatus,
   SectionError,
@@ -35,9 +34,6 @@ import PreregisterDetailModal from '../PreregisterDetailModal';
 import PreregisterFilters from '../PreregisterFilters';
 import PreregisterTable from '../PreregisterTable';
 import RegistrationExcelModal from '../RegistrationExcelModal';
-
-const OUTLINE_ACTION =
-  'rounded-sm border-1 border-solid border-gray-200 bg-white px-16 py-6 text-body2r text-gray-500 duration-200 hover:border-main-600 hover:text-main-600';
 
 /** 접수 관리대장의 사전등록 탭. 이 탭의 조건은 프로그램·연수 탭과 섞이지 않는다 */
 const PreregisterLedger = () => {
@@ -142,90 +138,109 @@ const PreregisterLedger = () => {
   return withLoading({
     isLoading: isLoading && !data,
     children: (
-      <div className="flex w-full flex-1 flex-col space-y-20 overflow-y-auto">
-        <div className="space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-12">
-            <RefreshStatus
-              updatedAt={dataUpdatedAt}
-              isFetching={isFetching}
-              onRefresh={() => refetch()}
-              intervalMs={LEDGER_REFRESH_MS}
-              hasError={isError && !!data}
-            />
-            <div className="flex flex-wrap items-center gap-8">
-              {selected.size > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSelected(new Map())}
-                  className="text-caption1r text-gray-400 underline"
-                >
-                  선택 해제
-                </button>
-              )}
-              <SmallButton
-                text={`그룹 메시지 (${selected.size} 선택)`}
-                onClick={() => setIsMessageModalOpen(true)}
-              />
-              <button
-                type="button"
-                onClick={() => setIsExcelModalOpen(true)}
-                className={OUTLINE_ACTION}
-              >
-                등록 원장 엑셀
-              </button>
-            </div>
-          </div>
-
-          {summary.data && (
-            <p className="text-body2r text-gray-500">
+      <div className="flex min-w-0 flex-1 flex-col gap-16">
+        <div className="flex flex-wrap items-center justify-between gap-12">
+          {summary.data ? (
+            <p className="text-label1 text-neutral-tertiary">
               행사 전체 인원 — 확정{' '}
-              <span className="text-main-600">
+              <span className="font-bold text-brand">
                 {summary.data.confirmedUniqueParticipants}
               </span>
               명 · 대기 {summary.data.waitingParticipants}명 · 확정 처리중{' '}
               {summary.data.pendingApplicants}명 · 취소 이력{' '}
               {summary.data.cancelledUniqueParticipants}명 (필터와 무관)
             </p>
+          ) : (
+            <span />
           )}
+          <div className="flex flex-wrap items-center gap-8">
+            <Button
+              appearance="outlined"
+              color="assistive"
+              size="small"
+              fullWidth={false}
+              leadingIcon="download"
+              onClick={() => setIsExcelModalOpen(true)}
+            >
+              등록 원장 엑셀
+            </Button>
+            <Button
+              size="small"
+              fullWidth={false}
+              leadingIcon="send"
+              onClick={() => setIsMessageModalOpen(true)}
+            >
+              그룹 메시지 ({selected.size} 선택)
+            </Button>
+          </div>
         </div>
 
-        <PreregisterFilters
-          filter={filter}
-          sessions={sessionOptions}
-          onChange={handleFilterChange}
-          onReset={() => handleFilterChange(INITIAL_PREREGISTER_FILTER)}
-        />
-
-        {isError && !data ? (
-          <SectionError
-            message={getPreregisterErrorMessage(
-              error,
-              '사전등록 목록을 불러오지 못했습니다.',
-            )}
-            onRetry={() => refetch()}
-          />
-        ) : (
-          <PreregisterTable
-            rows={rows}
-            totalCount={totalCount}
-            sessionLabel={sessionLabel}
-            onRowClick={({ id }) => setDetailKey(id)}
-            selectedIds={selectedIds}
-            onToggle={handleToggle}
-            onTogglePage={handleTogglePage}
-            footerActions={
-              <p className="text-body2r text-gray-500">
-                선택 <span className="text-main-600">{selected.size}</span>
-              </p>
-            }
-          >
-            {totalPage > 1 && (
-              <div className="flex justify-center">
-                <NavigationBar totalPage={totalPage} />
+        {/* 필터를 카드 머리에 고정해 오류가 나도 입력 칸이 다시 만들어지지 않게 한다 */}
+        <Card padding="none" className="min-w-0 overflow-hidden">
+          <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+            <div className="flex flex-col gap-16">
+              <PreregisterFilters
+                filter={filter}
+                sessions={sessionOptions}
+                onChange={handleFilterChange}
+                onReset={() => handleFilterChange(INITIAL_PREREGISTER_FILTER)}
+              />
+              <div className="flex items-center justify-end gap-8">
+                {selected.size > 0 && (
+                  <TextButton
+                    size="small"
+                    color="assistive"
+                    leadingIcon="close"
+                    onClick={() => setSelected(new Map())}
+                  >
+                    선택 해제
+                  </TextButton>
+                )}
+                <RefreshStatus
+                  updatedAt={dataUpdatedAt}
+                  isFetching={isFetching}
+                  onRefresh={() => refetch()}
+                  intervalMs={LEDGER_REFRESH_MS}
+                  hasError={isError && !!data}
+                />
               </div>
-            )}
-          </PreregisterTable>
-        )}
+            </div>
+          </div>
+          {isError && !data ? (
+            <div className="p-20">
+              <SectionError
+                message={getPreregisterErrorMessage(
+                  error,
+                  '사전등록 목록을 불러오지 못했습니다.',
+                )}
+                onRetry={() => refetch()}
+              />
+            </div>
+          ) : (
+            <PreregisterTable
+              bare
+              rows={rows}
+              totalCount={totalCount}
+              sessionLabel={sessionLabel}
+              onRowClick={({ id }) => setDetailKey(id)}
+              selectedIds={selectedIds}
+              onToggle={handleToggle}
+              onTogglePage={handleTogglePage}
+              footerActions={
+                <p className="text-label1 font-medium text-neutral-tertiary">
+                  선택{' '}
+                  <span className="font-bold text-brand">{selected.size}</span>
+                </p>
+              }
+            >
+              {totalPage > 1 && (
+                <div className="flex justify-center">
+                  <NavigationBar totalPage={totalPage} />
+                </div>
+              )}
+            </PreregisterTable>
+          )}
+        </Card>
 
         {detailKey && (
           <PreregisterDetailModal

@@ -5,8 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { getExpoRoutes } from '@/shared/config';
 import { withLoading } from '@/shared/hocs';
-import { NavigationBar } from '@/shared/ui';
-import SmallButton from '@/shared/ui/SmallButton';
+import { Button, Card, Icon, NavigationBar, TextButton } from '@/shared/ui';
 import {
   RefreshStatus,
   SectionError,
@@ -41,8 +40,8 @@ import GroupMessageModal from '../GroupMessageModal';
 import LedgerFilters from '../LedgerFilters';
 import LedgerTable from '../LedgerTable';
 
-const OUTLINE_ACTION =
-  'rounded-sm border-1 border-solid border-gray-200 bg-white px-16 py-6 text-body2r text-gray-500 duration-200 hover:border-main-600 hover:text-main-600';
+const LINK_ACTION =
+  'interaction inline-flex h-32 items-center gap-2 rounded-8 px-6 text-label1 font-medium text-neutral-secondary';
 
 const ApplicationLedger = () => {
   const router = useRouter();
@@ -143,108 +142,140 @@ const ApplicationLedger = () => {
   return withLoading({
     isLoading: isLoading && !data,
     children: (
-      <div className="flex w-full max-w-[1200px] flex-1 flex-col space-y-20 overflow-y-auto">
-        <div className="space-y-8">
+      <div className="flex min-w-0 flex-1 flex-col gap-16">
+        <div className="flex flex-col gap-12">
           <div className="flex flex-wrap items-center justify-between gap-12">
-            <RefreshStatus
-              updatedAt={dataUpdatedAt}
-              isFetching={isFetching}
-              onRefresh={() => refetch()}
-              intervalMs={LEDGER_REFRESH_MS}
-              hasError={isError && !!data}
-            />
-            <div className="flex flex-wrap items-center gap-8">
-              <SmallButton
-                text={`그룹 메시지 (${selected.size} 선택)`}
-                onClick={() => setIsMessageModalOpen(true)}
-              />
-              <button
-                type="button"
-                onClick={() => setIsExcelModalOpen(true)}
-                className={OUTLINE_ACTION}
-              >
-                현재 조건 엑셀
-              </button>
-              <Link href={routes.schedule} className={OUTLINE_ACTION}>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href={routes.schedule} className={LINK_ACTION}>
                 모집 제어
+                <Icon name="chevronRightSmall" size={16} />
               </Link>
               {/* 박람회 운영 페이지를 없애며 프로그램 조회·출석은 여기서 들어간다 */}
               <Link
                 href={getExpoRoutes(expoId).program}
-                className={OUTLINE_ACTION}
+                className={LINK_ACTION}
               >
                 프로그램 조회·출석
+                <Icon name="chevronRightSmall" size={16} />
               </Link>
-              <Link href={routes.dashboard} className={OUTLINE_ACTION}>
+              <Link href={routes.dashboard} className={LINK_ACTION}>
                 대시보드
+                <Icon name="chevronRightSmall" size={16} />
               </Link>
+            </div>
+            <div className="flex flex-wrap items-center gap-8">
+              <Button
+                appearance="outlined"
+                color="assistive"
+                size="small"
+                fullWidth={false}
+                leadingIcon="download"
+                onClick={() => setIsExcelModalOpen(true)}
+              >
+                현재 조건 엑셀
+              </Button>
+              <Button
+                size="small"
+                fullWidth={false}
+                leadingIcon="send"
+                onClick={() => setIsMessageModalOpen(true)}
+              >
+                그룹 메시지 ({selected.size} 선택)
+              </Button>
             </div>
           </div>
 
-          {/* 조회 건수는 아래 검색 결과 줄에 있어 안내만 한 줄로 둔다 */}
-          <p className="text-caption1r text-gray-500">
-            <span className="text-caption1b text-main-600">
-              그룹 메시지 발송
-            </span>{' '}
-            — 체크한 신청자에게 보내거나, 현재 필터 결과 전체에 한 번에 발송할
-            수 있습니다. 프로그램·상태·회차를 먼저 필터링하면
-            프로그램별/확정자별/대기자별/회차별 그룹 메시지가 됩니다. 동일한
-            연락처는 중복 발송하지 않습니다.
-          </p>
+          {/* 조회 건수는 표 위 검색 결과 줄에 있어 안내만 상자로 둔다 */}
+          <div className="flex items-start gap-8 rounded-14 border-1 border-solid border-neutral-tertiary bg-neutral-primary px-16 py-12">
+            <Icon
+              name="circleInfo"
+              size={20}
+              className="mt-2 shrink-0 text-neutral-tertiary"
+            />
+            <p className="text-label1 text-neutral-tertiary">
+              <span className="font-bold text-neutral-primary">
+                그룹 메시지 발송
+              </span>{' '}
+              — 체크한 신청자에게 보내거나, 현재 필터 결과 전체에 한 번에 발송할
+              수 있습니다. 프로그램·상태·회차를 먼저 필터링하면
+              프로그램별/확정자별/대기자별/회차별 그룹 메시지가 됩니다. 동일한
+              연락처는 중복 발송하지 않습니다.
+            </p>
+          </div>
         </div>
 
-        <LedgerFilters
-          filter={filter}
-          sessions={sessions}
-          onChange={handleFilterChange}
-          expoDays={expoDays}
-          onReset={() => handleFilterChange(INITIAL_LEDGER_FILTER)}
-        />
-
-        {isError && (!data || isParticipantSourceError(error)) ? (
-          <SectionError
-            message={getLedgerErrorMessage(
-              error,
-              '접수 원장을 불러오지 못했습니다.',
-            )}
-            onRetry={() => refetch()}
-          />
-        ) : (
-          <div className="space-y-12">
-            <div className="flex items-center justify-between gap-16 text-body2r text-gray-500">
-              <p>
-                검색 결과{' '}
-                <span className="text-black">
-                  {totalCount.toLocaleString()}
-                </span>
-                건 · 고유 참가자{' '}
-                <span className="text-black">
-                  {summary.data
-                    ? `${summary.data.uniqueParticipants.toLocaleString()}명`
-                    : summary.isError
-                      ? '집계 실패'
-                      : '-'}
-                </span>
-                {' · '}확정{' '}
-                <span className="text-main-600">
-                  {statusCounts.CONFIRMED ?? 0}
-                </span>
-                {' · '}대기{' '}
-                <span className="text-black">{statusCounts.WAITING ?? 0}</span>
-                {' · '}취소 {statusCounts.CANCELLED ?? 0}
-              </p>
-              {selected.size > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSelected(new Map())}
-                  className="text-caption1r text-gray-400 underline"
-                >
-                  선택 해제
-                </button>
+        {/* 필터를 카드 머리에 고정해 오류가 나도 입력 칸이 다시 만들어지지 않게 한다 */}
+        <Card padding="none" className="min-w-0 overflow-hidden">
+          <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+            <div className="flex flex-col gap-16">
+              <LedgerFilters
+                filter={filter}
+                sessions={sessions}
+                onChange={handleFilterChange}
+                expoDays={expoDays}
+                onReset={() => handleFilterChange(INITIAL_LEDGER_FILTER)}
+              />
+              {!(isError && (!data || isParticipantSourceError(error))) && (
+                <div className="flex flex-wrap items-center justify-between gap-12">
+                  <p className="text-label1 text-neutral-tertiary">
+                    검색 결과{' '}
+                    <span className="font-bold text-neutral-primary">
+                      {totalCount.toLocaleString()}
+                    </span>
+                    건 · 고유 참가자{' '}
+                    <span className="font-bold text-neutral-primary">
+                      {summary.data
+                        ? `${summary.data.uniqueParticipants.toLocaleString()}명`
+                        : summary.isError
+                          ? '집계 실패'
+                          : '-'}
+                    </span>
+                    {' · '}확정{' '}
+                    <span className="font-bold text-brand">
+                      {statusCounts.CONFIRMED ?? 0}
+                    </span>
+                    {' · '}대기{' '}
+                    <span className="font-bold text-neutral-primary">
+                      {statusCounts.WAITING ?? 0}
+                    </span>
+                    {' · '}취소 {statusCounts.CANCELLED ?? 0}
+                  </p>
+                  <div className="flex items-center gap-8">
+                    {selected.size > 0 && (
+                      <TextButton
+                        size="small"
+                        color="assistive"
+                        leadingIcon="close"
+                        onClick={() => setSelected(new Map())}
+                      >
+                        선택 해제
+                      </TextButton>
+                    )}
+                    <RefreshStatus
+                      updatedAt={dataUpdatedAt}
+                      isFetching={isFetching}
+                      onRefresh={() => refetch()}
+                      intervalMs={LEDGER_REFRESH_MS}
+                      hasError={isError && !!data}
+                    />
+                  </div>
+                </div>
               )}
             </div>
-
+          </div>
+          {isError && (!data || isParticipantSourceError(error)) ? (
+            <div className="p-20">
+              <SectionError
+                message={getLedgerErrorMessage(
+                  error,
+                  '접수 원장을 불러오지 못했습니다.',
+                )}
+                onRetry={() => refetch()}
+              />
+            </div>
+          ) : (
             <LedgerTable
+              bare
               rows={rows}
               totalCount={totalCount}
               sort={filter.sort}
@@ -254,8 +285,9 @@ const ApplicationLedger = () => {
               onTogglePage={handleTogglePage}
               onRowClick={({ id }) => setDetailId(id)}
               footerActions={
-                <p className="text-body2r text-gray-500">
-                  선택 <span className="text-main-600">{selected.size}</span>
+                <p className="text-label1 font-medium text-neutral-tertiary">
+                  선택{' '}
+                  <span className="font-bold text-brand">{selected.size}</span>
                 </p>
               }
             >
@@ -265,8 +297,8 @@ const ApplicationLedger = () => {
                 </div>
               )}
             </LedgerTable>
-          </div>
-        )}
+          )}
+        </Card>
 
         {detailId && (
           <ApplicationDetailModal
