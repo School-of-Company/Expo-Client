@@ -37,6 +37,8 @@ export const getExpoRoutes = (expoId: string) => {
   return {
     participants: `/admin/exhibition/participants/${id}?page=1&userType=STANDARD`,
     edit: `/admin/exhibition/edit/${id}`,
+    // 폼 만들기 선택 화면. 종류·대상·등록 유형·신청 기간을 고른 뒤 폼 작성 화면으로 넘어간다
+    formNew: `/admin/form/new/${id}`,
     qr,
     // 예전 폼 유형 조합을 QR 대상으로 옮긴다. 일반 사전등록 QR 은 없어져 대상 없이 연다
     accessQr: (userType: string, applicationType: string) => {
@@ -56,6 +58,8 @@ export const getExpoRoutes = (expoId: string) => {
     paperQr: `${qr}?tab=${EXPO_QR_TABS.paper}`,
     // 프린터가 연결된 노트북에서 여는 명찰 자동 출력 화면(#924)
     printStation: `/admin/exhibition/print-station/${id}`,
+    // 운영진 목록·초대·역할 변경과 스태프 링크 발급·회수(OWNER 전용, #954)
+    members: `/admin/exhibition/members/${id}`,
     // 참가자가 보는 신청 폼 모음
     applicationForms: `/application/forms/${id}`,
     // 사전등록·프로그램 회차를 보는 신청 목록 탭. 프로그램 신청 화면의 뒤로 가기가 쓴다
@@ -87,8 +91,16 @@ export const getRegistrationRoutes = (expoId: string) => {
       `${base}/program-forms/${encodeURIComponent(formId)}`,
     survey: `${base}/survey`,
     lottery: `${base}/survey?view=lottery`,
+    // 박람회 기능 ON/OFF와 참가자 휴대전화 인증을 한 곳에서 바꾼다
+    features: `${base}/features`,
   };
 };
+
+// 스태프 링크 화면. 비밀값은 주소의 # 뒤에 둔다. # 뒤는 서버 요청·접속 기록·Referer 에 실리지 않는다
+export const STAFF_PATH = '/staff';
+
+export const getStaffLink = (origin: string, secret: string) =>
+  `${origin}${STAFF_PATH}#${encodeURIComponent(secret)}`;
 
 /**
  * 등록용 폼·만족도 조사를 만들거나 고치거나 지운 뒤 돌아갈 곳.

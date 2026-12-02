@@ -5,13 +5,13 @@ import { ExhibitionForm } from '@/features/exhibition/common';
 import {
   formatDateTime,
   hasPendingProgramChange,
-  ParticipantPhoneVerificationSetting,
+  FeatureSettingsNotice,
   ProgramChangeRetryNotice,
   useEditExhibitionMutation,
   useExpoData,
 } from '@/features/exhibition/edit';
 import { withLoading } from '@/shared/hocs';
-import { QueryError } from '@/shared/ui';
+import { PageHeader, PageLayout, QueryError } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
 
 const EditExhibition = ({ id }: { id: string }) => {
@@ -79,8 +79,12 @@ const EditExhibition = ({ id }: { id: string }) => {
   ]);
 
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
+    <PageLayout header={<Header />} width="narrow">
+      <PageHeader
+        back
+        title="박람회 수정하기"
+        description="박람회 정보와 프로그램을 고친 뒤 확인을 눌러 저장하세요."
+      />
       {withLoading({
         isLoading,
         children: isError ? (
@@ -89,16 +93,14 @@ const EditExhibition = ({ id }: { id: string }) => {
             onRetry={refetchFailed}
           />
         ) : (
-          <div className="flex flex-1 flex-col items-center gap-16 overflow-hidden p-16">
+          <div className="flex flex-col gap-16">
             {hasPendingChange && (
-              <div className="w-full max-w-[816px]">
-                <ProgramChangeRetryNotice
-                  id={id}
-                  onRetried={() => setFormKey((key) => key + 1)}
-                />
-              </div>
+              <ProgramChangeRetryNotice
+                id={id}
+                onRetried={() => setFormKey((key) => key + 1)}
+              />
             )}
-            <ParticipantPhoneVerificationSetting id={id} />
+            <FeatureSettingsNotice id={id} />
             <ExhibitionForm
               key={formKey}
               defaultValues={defaultValues}
@@ -107,7 +109,7 @@ const EditExhibition = ({ id }: { id: string }) => {
           </div>
         ),
       })}
-    </div>
+    </PageLayout>
   );
 };
 

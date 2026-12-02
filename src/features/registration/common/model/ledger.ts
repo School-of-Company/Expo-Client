@@ -36,9 +36,9 @@ export const LEDGER_STATUS_LABEL: Record<AdminApplicationStatus, string> = {
 };
 
 export const LEDGER_STATUS_STYLE: Record<AdminApplicationStatus, string> = {
-  CONFIRMED: 'text-main-600',
-  WAITING: 'text-black',
-  CANCELLED: 'text-gray-300',
+  CONFIRMED: 'text-brand',
+  WAITING: 'text-neutral-primary',
+  CANCELLED: 'text-neutral-quaternary',
 };
 
 export const OCCUPATION_LABEL: Record<AdminOccupation, string> = {

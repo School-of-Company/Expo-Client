@@ -1,17 +1,19 @@
 import { Suspense } from 'react';
-import { AdminPageWrapper } from '@/widgets/admin';
+import { PageHeader, PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
+import AdminContent from '../AdminContent';
 
 const AdminPage = () => {
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
-      <div className="flex flex-1 justify-center p-16">
-        <Suspense>
-          <AdminPageWrapper />
-        </Suspense>
-      </div>
-    </div>
+    <PageLayout header={<Header />}>
+      <PageHeader
+        title="관리자"
+        description="내 계정과 회원가입 요청, 등록된 박람회를 한곳에서 관리하세요."
+      />
+      <Suspense>
+        <AdminContent />
+      </Suspense>
+    </PageLayout>
   );
 };
 

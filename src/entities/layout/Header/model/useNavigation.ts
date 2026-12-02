@@ -2,7 +2,6 @@
 
 import { usePathname } from 'next/navigation';
 import { useMemo } from 'react';
-import { COLORS } from '@/shared/config';
 import { navItems } from './navigationItems';
 
 export const useNavigation = () => {
@@ -24,10 +23,5 @@ export const useNavigation = () => {
     [activeHref],
   );
 
-  const getColor = useMemo(
-    () => (path: string) => (isActive(path) ? COLORS.main600 : COLORS.black),
-    [isActive],
-  );
-
-  return { navItems, getColor };
+  return { navItems, isActive };
 };

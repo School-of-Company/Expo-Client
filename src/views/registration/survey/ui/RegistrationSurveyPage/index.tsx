@@ -1,79 +1,103 @@
 'use client';
 
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { KeyboardEvent, Suspense } from 'react';
+import { useRegistrationExpo } from '@/features/registration/common';
 import { LotterySettingsForm, SurveyManager } from '@/features/survey-admin';
-import { ArrowLeft } from '@/shared/assets/icons';
+import { PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
-import { RegistrationTabs } from '@/widgets/registration';
+import {
+  RegistrationPageHeader,
+  RegistrationTabs,
+} from '@/widgets/registration';
 
 const VIEWS = [
   { value: 'survey', label: '만족도 조사' },
   { value: 'lottery', label: '경품 추첨' },
 ];
 
+const PANEL_ID = 'survey-view-panel';
+
+// 방향키는 포커스만 옮기고 전환은 Enter·Space 로 한다. 전환하면 저장 안 한 입력이 사라지기 때문이다
+const moveTabFocus = (event: KeyboardEvent<HTMLDivElement>) => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const tabs = Array.from(event.currentTarget.querySelectorAll('button'));
+  const step = event.key === 'ArrowRight' ? 1 : -1;
+  const current = tabs.indexOf(event.target as HTMLButtonElement);
+  tabs[(current + step + tabs.length) % tabs.length].focus();
+};
+
 /** 만족도 조사 문항과 경품 추첨을 한 페이지에서 오간다 */
 const SurveyViews = () => {
-  const { expoId } = useParams<{ expoId: string }>();
+  const { expoId } = useRegistrationExpo();
   const router = useRouter();
   const view =
     useSearchParams().get('view') === 'lottery' ? 'lottery' : 'survey';
 
   return (
-    <div className="flex w-full flex-col items-center gap-36">
-      <div className="relative flex w-full max-w-[816px] justify-center">
-        {/* 박람회 상세 패널에서 들어오므로 주소로 바로 열어도 상세로 돌아가게 한다 */}
-        <button
-          type="button"
-          aria-label="뒤로 가기"
-          className="absolute left-0 top-1/2 flex h-[44px] w-[44px] -translate-y-1/2 items-center justify-center"
-          onClick={() =>
-            router.push(
-              `/admin/exhibition/detail/${encodeURIComponent(expoId)}`,
-            )
-          }
-        >
-          <ArrowLeft size={32} />
-        </button>
-        <div role="tablist" className="flex justify-center gap-[18px]">
-          {VIEWS.map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={view === value}
-              onClick={() =>
-                router.replace(value === 'lottery' ? '?view=lottery' : '?')
-              }
-              className={`text-h2b ${view === value ? 'text-black' : 'text-gray-500'}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+    <div className="mx-auto flex w-full max-w-[816px] flex-col">
+      <RegistrationPageHeader
+        title="만족도 조사"
+        description="만족도 조사 문항을 고치고 응답자 경품 추첨을 설정하세요."
+      />
+      <div
+        role="tablist"
+        aria-label="만족도 조사 메뉴"
+        onKeyDown={moveTabFocus}
+        className="mb-24 flex gap-24 border-b-1 border-solid border-neutral-tertiary mobile:gap-20"
+      >
+        {VIEWS.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            id={`survey-view-tab-${value}`}
+            aria-controls={PANEL_ID}
+            aria-selected={view === value}
+            tabIndex={view === value ? 0 : -1}
+            onClick={() =>
+              router.replace(value === 'lottery' ? '?view=lottery' : '?')
+            }
+            className={`interaction-light h-48 border-b-2 border-solid px-2 text-body1 focus-visible:shadow-ring ${
+              view === value
+                ? 'border-brand font-bold text-neutral-primary'
+                : 'border-transparent font-medium text-neutral-tertiary hover:text-neutral-secondary'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-      {view === 'lottery' ? (
-        <div className="w-full max-w-[816px]">
+      <div
+        id={PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={`survey-view-tab-${view}`}
+      >
+        {view === 'lottery' ? (
           <LotterySettingsForm expoId={expoId} />
-        </div>
-      ) : (
-        <SurveyManager />
-      )}
+        ) : (
+          <SurveyManager />
+        )}
+      </div>
     </div>
   );
 };
 
 const RegistrationSurveyPage = () => {
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
-      <RegistrationTabs />
-      <div className="flex flex-1 justify-center p-16">
-        <Suspense>
-          <SurveyViews />
-        </Suspense>
-      </div>
-    </div>
+    <PageLayout
+      header={
+        <>
+          <Header />
+          <RegistrationTabs />
+        </>
+      }
+    >
+      <Suspense>
+        <SurveyViews />
+      </Suspense>
+    </PageLayout>
   );
 };
 

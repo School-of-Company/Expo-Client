@@ -1,18 +1,16 @@
 import Link from 'next/link';
 
-import { LineStroke } from '@/shared/assets/svg';
-
 const SignupPrompt = () => {
   return (
-    <div className="mt-[10px] flex items-center gap-16">
-      <p className="text-caption1r text-gray-300">
-        아직 관리자 로그인을 안 하셨나요?
-      </p>
-      <LineStroke />
-      <Link href="/signup" className="text-caption1r text-main-600">
+    <p className="flex items-center justify-center gap-8 text-label1 font-regular text-neutral-tertiary">
+      아직 관리자 계정이 없나요?
+      <Link
+        href="/signup"
+        className="rounded-4 font-bold text-brand underline-offset-4 hover:underline focus-visible:shadow-ring"
+      >
         회원가입
       </Link>
-    </div>
+    </p>
   );
 };
 

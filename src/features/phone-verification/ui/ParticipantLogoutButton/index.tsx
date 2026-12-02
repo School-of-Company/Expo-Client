@@ -3,6 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { hasUnsavedChanges, useModalDialog } from '@/shared/model';
+import { Button, DialogPanel, TextButton, Portal } from '@/shared/ui';
 import { useLogoutParticipantSession } from '../../model/useLogoutParticipantSession';
 import { useParticipantSession } from '../../model/useParticipantSession';
 
@@ -17,44 +18,43 @@ const ConfirmDialog = ({
 }) => {
   const dialogRef = useModalDialog({ onClose, canClose: !disabled });
   return (
-    <div
-      className="fixed inset-0 z-20 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
-      onClick={disabled ? undefined : onClose}
-    >
+    <Portal>
       <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="로그아웃 확인"
-        tabIndex={-1}
-        className="flex w-full max-w-[360px] flex-col items-center gap-16 rounded-sm bg-white p-24 outline-none"
-        onClick={(event) => event.stopPropagation()}
+        className="fixed inset-0 z-20 flex items-center justify-center bg-dimmer px-20"
+        onClick={disabled ? undefined : onClose}
       >
-        <p className="text-h3b text-black">로그아웃할까요?</p>
-        <p className="break-keep text-center text-body2r text-gray-500">
-          작성 중인 내용은 저장되지 않습니다.
-        </p>
-        <div className="flex w-full gap-8">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={disabled}
-            className="flex-1 rounded-sm border-1 border-solid border-gray-200 py-12 text-body2b text-gray-600"
-          >
-            취소
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={disabled}
-            className="flex-1 rounded-sm bg-main-600 py-12 text-body2b text-white disabled:opacity-50"
-          >
-            로그아웃
-          </button>
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="로그아웃 확인"
+          tabIndex={-1}
+          className="flex w-full max-w-[360px] justify-center outline-none"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <DialogPanel
+            size="medium"
+            title="로그아웃할까요?"
+            description="작성 중인 내용은 저장되지 않습니다."
+            footer={
+              <>
+                <Button
+                  appearance="outlined"
+                  color="assistive"
+                  onClick={onClose}
+                  disabled={disabled}
+                >
+                  취소
+                </Button>
+                <Button onClick={onConfirm} disabled={disabled}>
+                  로그아웃
+                </Button>
+              </>
+            }
+          />
         </div>
       </div>
-    </div>
+    </Portal>
   );
 };
 
@@ -91,16 +91,17 @@ const ParticipantLogoutButton = ({ expoId }: { expoId: string }) => {
 
   return (
     <>
-      <button
-        type="button"
+      <TextButton
+        color="assistive"
+        size="small"
+        trailingIcon="logout"
         onClick={() =>
           hasUnsavedChanges() ? setIsConfirming(true) : handleLogout()
         }
         disabled={isPending}
-        className="text-body2r text-gray-500 underline disabled:opacity-50 mobile:text-caption1r"
       >
         로그아웃
-      </button>
+      </TextButton>
       {isConfirming && (
         <ConfirmDialog
           onConfirm={handleLogout}

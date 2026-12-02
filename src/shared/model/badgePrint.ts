@@ -1,3 +1,5 @@
+import { PRINT_COLORS } from '@/shared/styles/tokens';
+
 // 목걸이 명찰 가운데 부착 영역에 들어가는 소속·이름만 출력한다
 // 인쇄 호출 방식만 다르고 레이아웃은 새 창(수동 출력)과 숨긴 iframe(출력대 자동 출력)이 같다
 const BADGE_HTML_TEMPLATE = `
@@ -36,7 +38,7 @@ const BADGE_HTML_TEMPLATE = `
               font-size: 22px;
               line-height: 1.1;
               font-weight: 500;
-              color: #000;
+              color: ${PRINT_COLORS.ink};
               white-space: pre-line;
               word-break: keep-all;
               overflow-wrap: anywhere;

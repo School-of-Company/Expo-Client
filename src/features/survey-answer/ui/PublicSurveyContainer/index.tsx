@@ -14,7 +14,14 @@ import { adaptDynamicFormToSchema } from '@/features/form/common/lib/formAdapter
 import { FormValues as RendererFormValues } from '@/features/form/renderer/lib/visibilityEngine';
 import { FormRenderer } from '@/features/form/renderer/ui';
 import { withLoading } from '@/shared/hocs';
-import { Button, DetailHeader, Input } from '@/shared/ui';
+import {
+  Button,
+  Card,
+  DetailHeader,
+  Icon,
+  Input,
+  QueryError,
+} from '@/shared/ui';
 import {
   clearGiftToken,
   loadGiftToken,
@@ -46,7 +53,7 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
     undefined,
   );
   useEffect(() => setGiftToken(loadGiftToken(expoId)), [expoId]);
-  const { data, isLoading, error } = usePublicSurveyQuery(expoId);
+  const { data, isLoading, error, refetch } = usePublicSurveyQuery(expoId);
 
   const formSchema = useMemo(
     () =>
@@ -107,8 +114,8 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
 
   if (error) {
     return (
-      <div className="flex w-full max-w-[816px] flex-1 items-center justify-center text-body1r text-gray-500 mobile:text-body2r">
-        {error.message}
+      <div className="mx-auto flex w-full max-w-[640px] flex-1 items-center justify-center">
+        <QueryError message={error.message} onRetry={() => refetch()} />
       </div>
     );
   }
@@ -129,16 +136,17 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
             }}
           />
         ) : (
-          <p className="break-keep text-center text-body1b text-black">
+          <p className="w-full break-keep rounded-16 bg-neutral-secondary px-20 py-16 text-center text-body1 font-bold text-neutral-primary">
             {GIFT_NOTICE}
           </p>
         )}
         {result?.won && (
-          <div className="flex flex-col items-center gap-8 rounded-sm border-1 border-solid border-main-600 p-24">
-            <p className="text-center text-h2b text-main-600 mobile:text-body1b">
-              축하합니다! 경품에 당첨되었습니다.
+          <div className="flex w-full flex-col items-center gap-8 rounded-16 bg-neutral-secondary p-24 text-center">
+            <Icon name="trophyFill" size={32} className="text-brand" />
+            <p className="break-keep text-center text-headline1 font-bold text-neutral-primary">
+              축하합니다. 경품에 당첨되었습니다.
             </p>
-            <p className="break-keep text-center text-body2r text-gray-500">
+            <p className="break-keep text-center text-body1 font-regular text-neutral-tertiary">
               {lotteryPhoneNumber
                 ? '입력하신 번호로 안내 문자를 보내 드립니다. 이 화면도 함께 보관해 주세요.'
                 : '이 화면을 현장 운영 요원에게 보여 주세요.'}
@@ -152,22 +160,22 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
   return withLoading({
     isLoading,
     children: (
-      <div className="flex w-full max-w-[816px] flex-1 flex-col gap-30 overflow-y-auto">
-        <div className="mt-30">
-          <DetailHeader headerTitle={data?.title ?? ''} />
-        </div>
+      <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col gap-24 pb-[120px] pt-24 mobile:pt-16">
+        <DetailHeader headerTitle="만족도 조사" />
 
         {formSchema && (
           <FormRenderer
             schema={formSchema}
             onSubmit={onSubmit}
             renderFooter={(methods) => (
-              <div className="mt-48 flex flex-col gap-30">
-                <div className="flex flex-col gap-20 rounded-sm border-1 border-solid border-gray-200 p-18">
-                  <div className="flex items-center gap-2">
-                    <p className="text-h3b text-black">직업</p>
-                    <p className="text-main-600">*</p>
-                  </div>
+              <div className="flex flex-col gap-16">
+                <Card className="flex flex-col gap-16">
+                  <p className="text-headline1 font-bold text-neutral-primary">
+                    직업
+                    <span className="ml-2 text-negative" aria-hidden>
+                      *
+                    </span>
+                  </p>
                   <DropdownField
                     name="occupation"
                     options={occupationOptions}
@@ -176,12 +184,15 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
                     setValue={methods.setValue}
                     watch={methods.watch}
                   />
-                </div>
+                </Card>
                 {data?.lotteryEnabled && (
-                  <div className="flex flex-col gap-20 rounded-sm border-1 border-solid border-gray-200 p-18">
-                    <div className="flex flex-col gap-8">
-                      <p className="text-h3b text-black">행운 이벤트</p>
-                      <p className="break-keep text-body2r text-gray-500">
+                  <Card className="flex flex-col gap-16">
+                    <div className="flex flex-col gap-4">
+                      <p className="flex items-center gap-6 text-headline1 font-bold text-neutral-primary">
+                        <Icon name="trophy" size={20} className="text-brand" />
+                        행운 이벤트
+                      </p>
+                      <p className="break-keep text-label1 font-regular text-neutral-tertiary">
                         행운 이벤트에 참여하려면 전화번호를 입력해 주세요.
                         입력은 선택이며, 당첨되면 입력하신 번호로 안내 문자를
                         보내 드립니다.
@@ -202,11 +213,16 @@ const PublicSurveyContainer = ({ expoId }: { expoId: string }) => {
                         setValue={methods.setValue}
                       />
                     )}
-                  </div>
+                  </Card>
                 )}
-                <Button disabled={isSubmitting} type="submit">
-                  {isSubmitting ? '제출 중...' : '제출하기'}
-                </Button>
+                {/* 제출 버튼은 화면 아래 Action Area 에 고정한다 */}
+                <div className="fixed inset-x-0 bottom-0 z-10 border-t-1 border-solid border-neutral-tertiary bg-background-primary px-20 pb-[max(16px,env(safe-area-inset-bottom))] pt-12">
+                  <div className="mx-auto w-full max-w-[640px]">
+                    <Button disabled={isSubmitting} type="submit">
+                      {isSubmitting ? '제출 중...' : '제출하기'}
+                    </Button>
+                  </div>
+                </div>
               </div>
             )}
           />

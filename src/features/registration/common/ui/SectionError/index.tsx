@@ -1,3 +1,5 @@
+import { Icon, TextButton } from '@/shared/ui';
+
 interface SectionErrorProps {
   message: string;
   onRetry: () => void;
@@ -7,16 +9,21 @@ interface SectionErrorProps {
 const SectionError = ({ message, onRetry }: SectionErrorProps) => (
   <div
     role="alert"
-    className="flex items-center justify-between gap-16 rounded-sm border-1 border-solid border-gray-200 px-20 py-16"
+    className="flex items-center justify-between gap-16 rounded-12 border-1 border-solid border-neutral-tertiary bg-neutral-primary px-16 py-12 mobile:flex-col mobile:items-start mobile:gap-8"
   >
-    <p className="text-body2r text-gray-500">{message}</p>
-    <button
-      type="button"
-      onClick={onRetry}
-      className="shrink-0 text-body2r text-main-600 underline"
-    >
+    <div className="flex items-start gap-8">
+      <Icon
+        name="circleExclamation"
+        size={20}
+        className="shrink-0 text-negative"
+      />
+      <p className="text-label1 font-regular text-neutral-secondary">
+        {message}
+      </p>
+    </div>
+    <TextButton size="small" leadingIcon="refresh" onClick={onRetry}>
       다시 시도
-    </button>
+    </TextButton>
   </div>
 );
 

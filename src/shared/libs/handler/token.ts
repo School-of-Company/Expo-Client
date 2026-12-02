@@ -78,6 +78,33 @@ const waitForResult = async (
   throw new RefreshUnavailableError();
 };
 
+// Redis 를 못 쓸 때의 대체 경로. 같은 서버 프로세스 안에서만 같은 토큰의 재발급을 묶고, 끝난 결과도 잠깐 둔다.
+// dev 에서 다른 라우트를 컴파일하면 모듈이 다시 실행돼 Map 이 비므로 globalThis 에 둔다
+const globalStore = globalThis as typeof globalThis & {
+  localRefreshes?: Map<string, Promise<RefreshTokenResult | null>>;
+};
+const localRefreshes = (globalStore.localRefreshes ??= new Map());
+
+const refreshLocally = async (
+  id: string,
+  refreshToken: string,
+): Promise<RefreshTokenResult | null> => {
+  const existing = localRefreshes.get(id);
+  if (existing) {
+    const result = await existing;
+    return result && applyCookies(result);
+  }
+
+  const request = refreshAccessToken(refreshToken);
+  localRefreshes.set(id, request);
+  // 무효 토큰(null)은 다시 보내도 401 이라 성공 결과처럼 잠깐 두고, 일시 장애(reject)는 바로 지워 다시 시도하게 한다
+  request.then(
+    () => setTimeout(() => localRefreshes.delete(id), RESULT_TTL_SEC * 1000),
+    () => localRefreshes.delete(id),
+  );
+  return request;
+};
+
 /**
  * 같은 refresh token 으로 동시에 들어온 재발급을 한 번만 서버에 보낸다.
  * 서버는 재발급하면 이전 refresh token 을 무효로 하므로, 두 번 보내면 두 번째가 실패한다.
@@ -98,8 +125,8 @@ export async function performTokenRefresh(
     acquired =
       (await redis.set(lockKey, owner, 'PX', LOCK_TTL_MS, 'NX')) === 'OK';
   } catch {
-    // Redis 장애로 로그아웃되지 않도록 동시 요청 보호 없이 바로 재발급한다
-    return refreshAccessToken(refreshToken);
+    // Redis 장애로 로그아웃되지 않도록 이 프로세스 안에서만 묶어 재발급한다
+    return refreshLocally(id, refreshToken);
   }
 
   if (!acquired) return waitForResult(resultKey, lockKey);

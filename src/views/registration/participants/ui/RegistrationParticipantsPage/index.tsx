@@ -1,16 +1,27 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { ParticipantTable } from '@/features/exhibition/participants';
+import { useExpoDetail } from '@/shared/queries';
+import { PageHeader, PageLayout } from '@/shared/ui';
 import { Header } from '@/widgets/layout';
-import { RegistrationTabs } from '@/widgets/registration';
 
 const RegistrationParticipantsPage = ({ expoId }: { expoId: string }) => {
+  const router = useRouter();
+  const { data: expo } = useExpoDetail(expoId);
+
   return (
-    <div className="flex min-h-screen flex-col gap-[30px]">
-      <Header />
-      <RegistrationTabs />
-      <div className="flex flex-1 justify-center p-16">
-        <ParticipantTable id={expoId} />
-      </div>
-    </div>
+    <PageLayout header={<Header />}>
+      <PageHeader
+        back={() =>
+          router.push(`/admin/exhibition/detail/${encodeURIComponent(expoId)}`)
+        }
+        eyebrow={expo?.title}
+        title="참가자"
+        description="회차·날짜별 입장자를 확인하고 명단을 받으세요."
+      />
+      <ParticipantTable id={expoId} />
+    </PageLayout>
   );
 };
 

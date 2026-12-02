@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { TableFooter, TableHeader, TableItem } from '@/shared/ui/Table';
+import EmptyState from '../../EmptyState';
 import NavigationBar from '../../NavigationBar';
 
 interface Props<
@@ -20,6 +21,8 @@ interface Props<
   totalCount?: number;
   id?: string;
   selectItemBoolean?: boolean;
+  /** 있으면 행을 눌러 바로 연다. 아래 줄의 이동 버튼 대신 쓴다 */
+  onRowClick?: (key: K) => void;
   setSelectItem?: React.Dispatch<React.SetStateAction<K | null>>;
   selectItem?: K | null;
   isExporting?: boolean;
@@ -40,20 +43,18 @@ const TableForm = <
   totalCount,
   id,
   selectItemBoolean = true,
+  onRowClick,
   setSelectItem,
   selectItem,
   isExporting,
 }: Props<T, K>) => {
   const [selectItemState, setSelectItemState] = useState<K | null>(null);
   return (
-    <div className="space-y-[34px] rounded-sm border-1 border-solid border-gray-200 px-30 py-20">
-      <div className="space-y-[30px] overflow-x-auto border-b-1 border-solid border-gray-100 pb-6">
+    <div className="overflow-hidden rounded-16 border-1 border-solid border-neutral-tertiary bg-neutral-primary">
+      <div className="overflow-x-auto">
         <div className="min-w-[800px]">
-          <TableHeader categories={categories} />
-          <div
-            className="space-y-20 overflow-y-auto pt-6"
-            style={{ maxHeight }}
-          >
+          <TableHeader categories={categories} trailing={!!onRowClick} />
+          <div className="overflow-y-auto" style={{ maxHeight }}>
             {data.map((item) => (
               <TableItem
                 state={selectItem ?? selectItemState}
@@ -63,13 +64,17 @@ const TableForm = <
                 data={item}
                 selectItemBoolean={selectItemBoolean}
                 categories={categories}
+                onOpen={onRowClick}
               />
             ))}
           </div>
         </div>
       </div>
+      {data.length === 0 && (
+        <EmptyState title="표시할 항목이 없어요" className="py-40" />
+      )}
       {id && totalPage ? (
-        <div className="flex justify-center">
+        <div className="flex justify-center border-t-1 border-solid border-neutral-tertiary py-12">
           <NavigationBar totalPage={totalPage} />
         </div>
       ) : null}
