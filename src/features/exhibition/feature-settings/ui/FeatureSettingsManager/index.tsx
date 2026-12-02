@@ -4,11 +4,17 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useRegistrationExpo } from '@/features/registration/common';
-import { ArrowLeft } from '@/shared/assets/icons';
 import { withLoading } from '@/shared/hocs';
 import { getErrorStatus } from '@/shared/libs/http/apiError';
 import { LEAVE_CONFIRM_MESSAGE, useLeaveConfirm } from '@/shared/model';
-import { Button, QueryError } from '@/shared/ui';
+import {
+  Button,
+  Card,
+  Icon,
+  PageHeader,
+  QueryError,
+  confirmDialog,
+} from '@/shared/ui';
 import {
   ExpoFeatureApplied,
   ExpoFeatureSettings,
@@ -41,8 +47,12 @@ const savedMessage = (
   return ['기능 설정을 저장했습니다.', ...extra].join(' ');
 };
 
+const PAGE_TITLE = '기능 설정';
+
 interface FeatureSettingsFormProps {
   expoId: string;
+  /** 제목 위 뒤로 가기 글에 쓰는 박람회 이름 */
+  expoTitle?: string;
   settings: ExpoFeatureSettings;
   isRefetching: boolean;
   refetch: () => void;
@@ -50,6 +60,7 @@ interface FeatureSettingsFormProps {
 
 const FeatureSettingsForm = ({
   expoId,
+  expoTitle,
   settings,
   isRefetching,
   refetch,
@@ -86,8 +97,15 @@ const FeatureSettingsForm = ({
     }))
     .filter((group) => group.features.length > 0);
 
-  const handleBack = () => {
-    if (draft.isDirty && !window.confirm(LEAVE_CONFIRM_MESSAGE)) return;
+  const handleBack = async () => {
+    if (
+      draft.isDirty &&
+      !(await confirmDialog({
+        title: LEAVE_CONFIRM_MESSAGE,
+        confirmLabel: '나가기',
+      }))
+    )
+      return;
     router.push(`/admin/exhibition/detail/${encodeURIComponent(expoId)}`);
   };
 
@@ -110,123 +128,134 @@ const FeatureSettingsForm = ({
   const disabled = isPending;
 
   return (
-    <div className="flex w-full max-w-[816px] flex-col gap-24 pb-[40px]">
-      <div className="flex items-center gap-12">
-        <button
-          type="button"
-          aria-label="뒤로 가기"
-          className="-m-6 flex h-[44px] w-[44px] flex-none items-center justify-center"
-          onClick={handleBack}
-        >
-          <ArrowLeft size={32} />
-        </button>
-        <h1 className="text-h2b text-black">기능 설정</h1>
-      </div>
-      <p className="break-keep text-body2r text-gray-500">
-        이 박람회에서 쓸 기능을 고릅니다. 끈 기능은 새 신청·사용만 막고, 이미
-        받은 신청·기록과 조회·취소는 그대로 둡니다. 바꾼 내용은 저장해야
-        적용됩니다.
-      </p>
-
-      {draft.isStale && (
-        <div
-          role="alert"
-          className="flex flex-col gap-8 rounded-sm border-1 border-solid border-error px-[16px] py-[12px]"
-        >
-          <p className="text-body2b text-black">
-            편집하는 사이 다른 곳에서 설정이 바뀌었습니다.
-          </p>
-          {(draft.serverChanges.length > 0 ||
-            draft.serverPhoneChange !== undefined) && (
-            <p className="break-keep text-body2r text-gray-600">
-              서버에서 바뀐 값:{' '}
-              {[
-                ...draft.serverChanges.map(
-                  (c) => `${labelOf(c.key)} ${c.enabled ? '켜짐' : '꺼짐'}`,
-                ),
-                ...(draft.serverPhoneChange === undefined
-                  ? []
-                  : [
-                      `휴대전화 인증 ${draft.serverPhoneChange ? '켜짐' : '꺼짐'}`,
-                    ]),
-              ].join(', ')}
-            </p>
-          )}
-          <p className="break-keep text-body2r text-gray-600">
-            내 변경:{' '}
-            {[
-              ...draft.changes.map(
-                (c) => `${labelOf(c.key)} ${c.enabled ? '켜기' : '끄기'}`,
-              ),
-              ...(draft.phoneChanged
-                ? [`휴대전화 인증 ${draft.phoneValue ? '켜기' : '끄기'}`]
-                : []),
-            ].join(', ') || '없음(최신 값과 같아졌습니다)'}
-          </p>
-          <div className="flex gap-8 mobile:flex-col">
-            <Button variant="white" onClick={draft.reset}>
-              내 변경 버리기
-            </Button>
-            <Button onClick={draft.rebase}>최신 값에 내 변경 다시 적용</Button>
-          </div>
-        </div>
-      )}
-
-      <PhoneVerificationRow
-        value={draft.phoneValue}
-        isPending={draft.phoneChanged}
-        disabled={disabled}
-        onChange={draft.setPhone}
+    <div className="flex w-full flex-1 flex-col">
+      <PageHeader
+        back={handleBack}
+        eyebrow={expoTitle}
+        title={PAGE_TITLE}
+        description="이 박람회에서 쓸 기능을 고릅니다. 끈 기능은 새 신청·사용만 막고, 이미 받은 신청·기록과 조회·취소는 그대로 둡니다. 바꾼 내용은 저장해야 적용됩니다."
       />
 
-      {groups.map((group) => (
-        <section
-          key={group.key}
-          aria-labelledby={`feature-group-${group.key}`}
-          className="rounded-sm border-1 border-solid border-gray-200 bg-white px-[20px] py-[8px]"
-        >
-          <h2
-            id={`feature-group-${group.key}`}
-            className="pt-8 text-body2b text-gray-600"
+      <div className="flex flex-col gap-16">
+        {draft.isStale && (
+          <div
+            role="alert"
+            className="flex flex-col gap-12 rounded-16 bg-neutral-secondary px-20 py-16"
           >
-            {group.label}
-          </h2>
-          <ul>
-            {group.features.map((feature) => (
-              <FeatureRow
-                key={feature.key}
-                feature={feature}
-                configured={
-                  plan?.configured.has(feature.key) ?? feature.configuredEnabled
-                }
-                effective={
-                  plan?.effective.has(feature.key) ?? feature.effectiveEnabled
-                }
-                blockedByLabels={(
-                  plan?.blockedBy[feature.key] ?? feature.blockedBy
-                ).map(labelOf)}
-                pending={
-                  changedKeys.has(feature.key)
-                    ? 'changed'
-                    : autoKeys.has(feature.key)
-                      ? 'auto'
-                      : undefined
-                }
-                link={links[feature.key]}
-                note={FEATURE_NOTES[feature.key]}
-                disabled={disabled}
-                onToggle={(enabled) => draft.toggle(feature.key, enabled)}
-                onRetryReadiness={refetch}
+            <div className="flex items-start gap-8">
+              <Icon
+                name="circleExclamation"
+                size={20}
+                className="mt-2 shrink-0 text-negative"
               />
-            ))}
-          </ul>
-        </section>
-      ))}
+              <div className="flex min-w-0 flex-col gap-4">
+                <p className="break-keep text-body1 font-bold text-neutral-primary">
+                  편집하는 사이 다른 곳에서 설정이 바뀌었습니다.
+                </p>
+                {(draft.serverChanges.length > 0 ||
+                  draft.serverPhoneChange !== undefined) && (
+                  <p className="break-keep text-label1 font-regular text-neutral-secondary">
+                    서버에서 바뀐 값:{' '}
+                    {[
+                      ...draft.serverChanges.map(
+                        (c) =>
+                          `${labelOf(c.key)} ${c.enabled ? '켜짐' : '꺼짐'}`,
+                      ),
+                      ...(draft.serverPhoneChange === undefined
+                        ? []
+                        : [
+                            `휴대전화 인증 ${draft.serverPhoneChange ? '켜짐' : '꺼짐'}`,
+                          ]),
+                    ].join(', ')}
+                  </p>
+                )}
+                <p className="break-keep text-label1 font-regular text-neutral-secondary">
+                  내 변경:{' '}
+                  {[
+                    ...draft.changes.map(
+                      (c) => `${labelOf(c.key)} ${c.enabled ? '켜기' : '끄기'}`,
+                    ),
+                    ...(draft.phoneChanged
+                      ? [`휴대전화 인증 ${draft.phoneValue ? '켜기' : '끄기'}`]
+                      : []),
+                  ].join(', ') || '없음(최신 값과 같아졌습니다)'}
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-8 mobile:flex-col">
+              <Button
+                appearance="outlined"
+                color="assistive"
+                size="medium"
+                fullWidth={false}
+                onClick={draft.reset}
+              >
+                내 변경 버리기
+              </Button>
+              <Button size="medium" fullWidth={false} onClick={draft.rebase}>
+                최신 값에 내 변경 다시 적용
+              </Button>
+            </div>
+          </div>
+        )}
 
-      <div className="sticky bottom-0 -mx-16 flex flex-col gap-8 border-t-1 border-solid border-gray-200 bg-white px-16 py-12">
+        <PhoneVerificationRow
+          value={draft.phoneValue}
+          isPending={draft.phoneChanged}
+          disabled={disabled}
+          onChange={draft.setPhone}
+        />
+
+        {groups.map((group) => (
+          <Card
+            key={group.key}
+            padding="none"
+            aria-labelledby={`feature-group-${group.key}`}
+          >
+            <h2
+              id={`feature-group-${group.key}`}
+              className="px-20 pb-4 pt-16 text-label2 font-bold text-neutral-tertiary"
+            >
+              {group.label}
+            </h2>
+            <ul className="divide-y-1 divide-solid divide-neutral-tertiary">
+              {group.features.map((feature) => (
+                <FeatureRow
+                  key={feature.key}
+                  feature={feature}
+                  configured={
+                    plan?.configured.has(feature.key) ??
+                    feature.configuredEnabled
+                  }
+                  effective={
+                    plan?.effective.has(feature.key) ?? feature.effectiveEnabled
+                  }
+                  blockedByLabels={(
+                    plan?.blockedBy[feature.key] ?? feature.blockedBy
+                  ).map(labelOf)}
+                  pending={
+                    changedKeys.has(feature.key)
+                      ? 'changed'
+                      : autoKeys.has(feature.key)
+                        ? 'auto'
+                        : undefined
+                  }
+                  link={links[feature.key]}
+                  note={FEATURE_NOTES[feature.key]}
+                  disabled={disabled}
+                  onToggle={(enabled) => draft.toggle(feature.key, enabled)}
+                  onRetryReadiness={refetch}
+                />
+              ))}
+            </ul>
+          </Card>
+        ))}
+      </div>
+
+      <div className="sticky bottom-0 z-[5] -mx-20 mt-24 flex flex-col gap-12 border-t-1 border-solid border-neutral-tertiary bg-neutral-primary px-20 py-16">
         <div aria-live="polite" className="flex flex-col gap-4">
           {draft.dropped.length > 0 && (
-            <p className="break-keep text-caption1r text-gray-600">
+            <p className="break-keep text-label1 font-regular text-neutral-secondary">
               {draft.dropped
                 .map(
                   ({ key, by }) =>
@@ -236,27 +265,27 @@ const FeatureSettingsForm = ({
             </p>
           )}
           {plan && plan.autoEnabled.length > 0 && (
-            <p className="break-keep text-caption1r text-gray-600">
+            <p className="break-keep text-label1 font-regular text-neutral-secondary">
               함께 켜짐: {joinLabels(plan.autoEnabled, labelOf)}
             </p>
           )}
           {plan && plan.deactivated.length > 0 && (
-            <p className="break-keep text-caption1r text-error">
+            <p className="break-keep text-label1 font-regular text-negative">
               켜 둔 채 사용할 수 없게 됨:{' '}
               {joinLabels(plan.deactivated, labelOf)}
             </p>
           )}
           {plan && plan.reactivated.length > 0 && (
-            <p className="break-keep text-caption1r text-gray-600">
+            <p className="break-keep text-label1 font-regular text-neutral-secondary">
               다시 사용됨: {joinLabels(plan.reactivated, labelOf)}
             </p>
           )}
-          <p className="text-body2b text-black">
+          <p className="text-body1 font-bold text-neutral-primary">
             {draft.isDirty
               ? `저장하지 않은 변경 ${draft.changeCount}건`
               : '저장하지 않은 변경 없음'}
             {isRefetching && (
-              <span className="ml-8 text-caption1r text-gray-500">
+              <span className="ml-8 text-label1 font-regular text-neutral-tertiary">
                 최신 값 확인 중…
               </span>
             )}
@@ -267,14 +296,16 @@ const FeatureSettingsForm = ({
             ref={errorRef}
             tabIndex={-1}
             role="alert"
-            className="break-keep text-caption1r text-error outline-none"
+            className="break-keep text-label1 font-regular text-negative outline-none"
           >
             {saveError} 바꾼 내용은 그대로 남아 있습니다.
           </div>
         )}
-        <div className="flex gap-8">
+        <div className="flex justify-end gap-8 mobile:[&>*]:flex-1">
           <Button
-            variant="white"
+            appearance="outlined"
+            color="assistive"
+            fullWidth={false}
             disabled={!draft.isDirty || isPending}
             onClick={() => {
               draft.reset();
@@ -284,6 +315,7 @@ const FeatureSettingsForm = ({
             되돌리기
           </Button>
           <Button
+            fullWidth={false}
             disabled={!draft.isDirty || draft.isStale || isPending}
             onClick={save}
           >
@@ -305,32 +337,27 @@ const FeatureSettingsManager = () => {
 
   return withLoading({
     isLoading: query.isLoading,
-    children: (
-      <div className="flex w-full flex-col items-center gap-8">
-        {expo && (
-          <p className="w-full max-w-[816px] truncate text-body2b text-gray-500">
-            {expo.title}
-          </p>
-        )}
-        {query.data ? (
-          <FeatureSettingsForm
-            // 다른 박람회로 옮기면 초안을 새로 시작한다
-            key={expoId}
-            expoId={expoId}
-            settings={query.data}
-            isRefetching={query.isRefetching}
-            refetch={() => void query.refetch()}
-          />
-        ) : (
-          <QueryError
-            message={
-              getErrorStatus(query.error) === 404
-                ? '박람회를 찾을 수 없습니다.'
-                : (query.error?.message ?? '기능 설정을 불러오지 못했습니다.')
-            }
-            onRetry={() => void query.refetch()}
-          />
-        )}
+    children: query.data ? (
+      <FeatureSettingsForm
+        // 다른 박람회로 옮기면 초안을 새로 시작한다
+        key={expoId}
+        expoId={expoId}
+        expoTitle={expo?.title}
+        settings={query.data}
+        isRefetching={query.isRefetching}
+        refetch={() => void query.refetch()}
+      />
+    ) : (
+      <div className="flex w-full flex-1 flex-col">
+        <PageHeader eyebrow={expo?.title} title={PAGE_TITLE} />
+        <QueryError
+          message={
+            getErrorStatus(query.error) === 404
+              ? '박람회를 찾을 수 없습니다.'
+              : (query.error?.message ?? '기능 설정을 불러오지 못했습니다.')
+          }
+          onRetry={() => void query.refetch()}
+        />
       </div>
     ),
   });

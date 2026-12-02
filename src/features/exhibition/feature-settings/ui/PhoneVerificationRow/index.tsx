@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, ToggleButton } from '@/shared/ui';
+import { Badge, Button, Card, Icon, ToggleButton } from '@/shared/ui';
 
 interface PhoneVerificationRowProps {
   /** 초안을 반영한 값 */
@@ -24,28 +24,28 @@ const PhoneVerificationRow = ({
   const [isConfirmingOff, setIsConfirmingOff] = useState(false);
 
   return (
-    <section
+    <Card
       aria-labelledby="participant-phone-verification-title"
-      className="flex flex-col gap-12 rounded-sm border-1 border-solid border-gray-200 bg-white px-[20px] py-[16px]"
+      className="flex flex-col gap-16"
     >
-      <div className="flex items-start justify-between gap-12">
-        <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex items-start gap-12">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-8">
             <h2
               id="participant-phone-verification-title"
-              className="text-body1b text-black"
+              className="text-headline1 font-bold text-neutral-primary"
             >
               참가자 휴대전화 본인 인증
             </h2>
             {isPending && (
-              <span className="rounded-sm border-1 border-solid border-gray-300 px-8 py-2 text-caption1r text-gray-700">
+              <Badge tone="cautionary" size="xsmall">
                 저장 전
-              </span>
+              </Badge>
             )}
           </div>
           <p
             id="participant-phone-verification-desc"
-            className="break-keep text-caption1r text-gray-500"
+            className="break-keep text-label1 font-regular text-neutral-tertiary"
           >
             켜면 일반 참가자가 사전등록·현장등록 전에 휴대전화 인증을
             거칩니다(기본). 끄면 두 등록은 인증 없이 받습니다. 내 신청
@@ -53,36 +53,54 @@ const PhoneVerificationRow = ({
             문자는 자동 알림·단체 메시지 설정과 관계없이 보냅니다.
           </p>
         </div>
-        <ToggleButton
-          label="참가자 휴대전화 본인 인증 필요"
-          value={value}
-          disabled={disabled}
-          describedBy="participant-phone-verification-desc"
-          onChange={(next) => {
-            if (next) {
-              setIsConfirmingOff(false);
-              onChange(true);
-            } else {
-              setIsConfirmingOff(true);
-            }
-          }}
-        />
+        <div className="flex h-24 shrink-0 items-center">
+          <ToggleButton
+            label="참가자 휴대전화 본인 인증 필요"
+            value={value}
+            disabled={disabled}
+            describedBy="participant-phone-verification-desc"
+            onChange={(next) => {
+              if (next) {
+                setIsConfirmingOff(false);
+                onChange(true);
+              } else {
+                setIsConfirmingOff(true);
+              }
+            }}
+          />
+        </div>
       </div>
 
       {isConfirmingOff && (
         <div
           role="alert"
-          className="flex flex-col gap-8 rounded-sm border-1 border-solid border-error px-[16px] py-[12px]"
+          className="flex flex-col gap-12 rounded-12 bg-neutral-secondary p-16"
         >
-          <p className="break-keep text-body2r text-gray-600">
-            인증을 끄면 휴대전화 인증 없이 누구나 신청할 수 있어 다른 사람의
-            번호로 신청할 수 있습니다. 끌까요? 저장해야 적용됩니다.
-          </p>
-          <div className="flex gap-8">
-            <Button variant="white" onClick={() => setIsConfirmingOff(false)}>
+          <div className="flex items-start gap-8">
+            <Icon
+              name="circleExclamation"
+              size={20}
+              className="mt-2 shrink-0 text-negative"
+            />
+            <p className="break-keep text-label1 font-regular text-neutral-secondary">
+              인증을 끄면 휴대전화 인증 없이 누구나 신청할 수 있어 다른 사람의
+              번호로 신청할 수 있습니다. 끌까요? 저장해야 적용됩니다.
+            </p>
+          </div>
+          <div className="flex justify-end gap-8 mobile:[&>*]:flex-1">
+            <Button
+              appearance="outlined"
+              color="assistive"
+              size="medium"
+              fullWidth={false}
+              onClick={() => setIsConfirmingOff(false)}
+            >
               취소
             </Button>
             <Button
+              color="negative"
+              size="medium"
+              fullWidth={false}
               onClick={() => {
                 setIsConfirmingOff(false);
                 onChange(false);
@@ -93,7 +111,7 @@ const PhoneVerificationRow = ({
           </div>
         </div>
       )}
-    </section>
+    </Card>
   );
 };
 

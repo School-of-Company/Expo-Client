@@ -18,7 +18,10 @@ const KakaoMap = ({ latitude, longitude }: KakaoMapProps) => {
         src={`//dapi.kakao.com/v2/maps/sdk.js?appkey=${process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY}&autoload=false`}
         onLoad={() => window.kakao.maps.load(loadKakaoMap)}
       />
-      <div ref={mapRef} className="h-[400px] w-full" />
+      <div
+        ref={mapRef}
+        className="h-[320px] w-full overflow-hidden rounded-12 border-1 border-solid border-neutral-tertiary mobile:h-[240px]"
+      />
     </>
   );
 };

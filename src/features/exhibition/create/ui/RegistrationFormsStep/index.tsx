@@ -8,7 +8,7 @@ import {
 import { FormBuilder } from '@/features/form-builder';
 import { DateTimeInput } from '@/features/registration/common';
 import { ExhibitionFormData } from '@/shared/types/exhibition/type';
-import { ToggleButton } from '@/shared/ui';
+import { Card, FormField, SectionHeader, ToggleButton } from '@/shared/ui';
 import TextArea from '@/shared/ui/TextArea';
 import {
   REGISTRATION_LABEL,
@@ -32,22 +32,22 @@ const RegistrationFormsStep = ({ register, watch, setValue }: Props) => (
         value: (typeof draft)[K],
       ) => setValue(`${path}.${key}`, value as never, { shouldDirty: true });
       return (
-        <div
-          key={participant}
-          className="space-y-24 rounded-sm border-1 border-solid border-gray-200 px-[30px] py-[24px] mobile:px-16"
-        >
-          <div className="flex items-center justify-between gap-16">
-            <p className="text-h2b text-black">
-              {REGISTRATION_LABEL[participant]}
-            </p>
-            <ToggleButton
-              value={draft.enabled}
-              onChange={(enabled) => set('enabled', enabled)}
-            />
-          </div>
+        <Card key={participant} className="flex flex-col gap-20">
+          <SectionHeader
+            title={REGISTRATION_LABEL[participant]}
+            action={
+              <div className="flex h-28 items-center">
+                <ToggleButton
+                  label={REGISTRATION_LABEL[participant]}
+                  value={draft.enabled}
+                  onChange={(enabled) => set('enabled', enabled)}
+                />
+              </div>
+            }
+          />
           {draft.enabled && (
-            <>
-              <div className="flex gap-24">
+            <div className="flex flex-col gap-24 border-t-1 border-solid border-neutral-tertiary pt-20">
+              <div className="flex flex-wrap gap-8">
                 {(
                   [
                     ['pre', '사전등록'],
@@ -56,32 +56,33 @@ const RegistrationFormsStep = ({ register, watch, setValue }: Props) => (
                 ).map(([key, text]) => (
                   <label
                     key={key}
-                    className="flex items-center gap-8 text-body2r text-black"
+                    className="interaction flex min-h-44 cursor-pointer items-center gap-8 rounded-12 border-1 border-solid border-neutral-secondary px-14 text-label1 font-medium text-neutral-primary transition-colors duration-150 has-[:checked]:border-brand-strong has-[:checked]:bg-brand-subtle has-[:checked]:text-brand has-[:focus-visible]:shadow-ring"
                   >
                     <input
                       type="checkbox"
                       checked={draft[key]}
                       onChange={(e) => set(key, e.target.checked)}
+                      className="h-18 w-18 accent-brand"
                     />
                     {text}
                   </label>
                 ))}
               </div>
               {draft.pre && (
-                <div className="grid grid-cols-2 gap-16 mobile:grid-cols-1">
+                <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
                   {(
                     [
                       ['사전등록 시작', 'preStartedAt'],
                       ['사전등록 마감', 'preEndedAt'],
                     ] as const
                   ).map(([text, key]) => (
-                    <div key={key} className="space-y-8">
-                      <p className="text-sm text-gray-600">{text}</p>
+                    <FormField key={key} label={text}>
                       <DateTimeInput
+                        label={text}
                         value={draft[key]}
                         onChange={(value) => set(key, value)}
                       />
-                    </div>
+                    </FormField>
                   ))}
                 </div>
               )}
@@ -97,9 +98,9 @@ const RegistrationFormsStep = ({ register, watch, setValue }: Props) => (
                 value={draft.dynamicForm}
                 onChange={(dynamicForm) => set('dynamicForm', dynamicForm)}
               />
-            </>
+            </div>
           )}
-        </div>
+        </Card>
       );
     })}
   </>

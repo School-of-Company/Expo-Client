@@ -1,3 +1,4 @@
+import animate from 'tailwindcss-animate';
 import type { Config } from 'tailwindcss';
 
 /**
@@ -267,8 +268,9 @@ const DS_THEME = {
  */
 const LEGACY = {
   screens: {
-    mobile: { max: '640px' },
+    // max-width 라서 넓은 것부터 둔다. CSS 에서 뒤에 오는 mobile 이 tablet 을 덮어써야 한다
     tablet: { max: '1024px' },
+    mobile: { max: '640px' },
   },
   colors: {
     gray: Object.fromEntries(
@@ -334,7 +336,7 @@ const config: Config = {
       borderRadius: { ...LEGACY.borderRadius, ...DS_THEME.borderRadius },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [animate],
 };
 
 export default config;

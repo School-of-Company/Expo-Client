@@ -1,13 +1,11 @@
-import { Warning } from '@/shared/assets/icons';
+import { Icon } from '@/shared/ui';
 
 const WarningMessage = ({ text }: { text: string }) => {
   return (
-    <div className="flex items-center gap-3">
-      <label>
-        <Warning />
-      </label>
-      <p className="text-caption2 text-gray-300">{text}</p>
-    </div>
+    <p className="flex items-center gap-6 text-label2 font-regular text-neutral-tertiary">
+      <Icon name="circleExclamation" size={16} className="shrink-0" />
+      {text}
+    </p>
   );
 };
 

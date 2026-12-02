@@ -50,7 +50,7 @@ const ApplicationActivityFilters = ({
 
   return (
     <div className="space-y-12">
-      <div className="grid grid-cols-4 items-end gap-12 mobile:grid-cols-1 tablet:grid-cols-2">
+      <div className="grid grid-cols-4 items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
         <div className="col-span-2 space-y-6 mobile:col-span-1">
           <p className="text-caption1r text-gray-500">참가자 검색</p>
           <SearchInput
@@ -93,7 +93,7 @@ const ApplicationActivityFilters = ({
           />
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)_auto] items-end gap-12 mobile:grid-cols-1 tablet:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)_auto] items-end gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
         <div className="space-y-6">
           <p className="text-caption1r text-gray-500">처리유형</p>
           <RegistrationSelect

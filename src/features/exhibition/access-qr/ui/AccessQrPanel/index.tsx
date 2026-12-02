@@ -74,12 +74,12 @@ const AccessQrPanel = ({ id, target, onSelect }: AccessQrPanelProps) => {
 
   return (
     <div className="flex gap-24 tablet:flex-col">
-      <section className="flex w-[320px] shrink-0 flex-col gap-16 rounded-sm border-1 border-solid border-gray-200 p-24 mobile:p-16 tablet:w-full">
+      <section className="flex w-[320px] shrink-0 flex-col gap-16 rounded-sm border-1 border-solid border-gray-200 p-24 tablet:w-full mobile:p-16">
         <p className="text-body1b text-black">QR 대상</p>
         <div
           role="radiogroup"
           aria-label="QR 대상"
-          className="flex flex-col gap-8 mobile:flex-col tablet:flex-row"
+          className="flex flex-col gap-8 tablet:flex-row mobile:flex-col"
         >
           {targets.map(({ key, label }) => {
             const isSelected = key === selected?.key;

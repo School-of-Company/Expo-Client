@@ -8,7 +8,7 @@ import {
 } from '@/features/exhibition/detail';
 import { withLoading } from '@/shared/hocs';
 import { EXPO_FORBIDDEN_MESSAGE } from '@/shared/libs/http/apiError';
-import { QueryError } from '@/shared/ui';
+import { Card, EmptyState, PageLayout, QueryError } from '@/shared/ui';
 import { ExhibitionDetailContent } from '@/widgets/exhibition/detail';
 import { Header } from '@/widgets/layout';
 import { ModalLayout } from '@/widgets/layout';
@@ -37,17 +37,13 @@ const ExhibitionDetailPage = ({ params }: { params: string }) => {
   const closeShare = () => setIsShareOpen(false);
 
   return (
-    <div className="flex min-h-screen flex-col gap-30">
-      <Header />
+    <PageLayout header={<Header />}>
       {withLoading({
         isLoading,
         children: isForbidden ? (
-          <p
-            role="alert"
-            className="flex w-full flex-1 items-center justify-center break-keep p-16 text-center text-body2r text-gray-500"
-          >
-            {EXPO_FORBIDDEN_MESSAGE}
-          </p>
+          <Card role="alert">
+            <EmptyState icon="lock" title={EXPO_FORBIDDEN_MESSAGE} />
+          </Card>
         ) : isError || !expoDetail ? (
           <QueryError
             message="박람회 정보를 불러오지 못했습니다."
@@ -68,7 +64,7 @@ const ExhibitionDetailPage = ({ params }: { params: string }) => {
           <ShareFormModal expoId={params} onClose={closeShare} />
         </ModalLayout>
       )}
-    </div>
+    </PageLayout>
   );
 };
 

@@ -2,10 +2,9 @@ import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import { UseFormRegisterReturn, UseFormSetValue } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import { Picture } from '@/shared/assets/icons';
-import { COLORS } from '@/shared/config';
 import { isValidSrc } from '@/shared/model';
 import { ExhibitionFormData } from '@/shared/types/exhibition/type';
+import { Icon } from '@/shared/ui';
 import WarningMessage from '../WarningMessage';
 
 // 서버 ImageFileValidator 와 같은 규칙. 형식(415)·용량(413)·확장자·크기(400)가 어긋나면 서버가 거절한다
@@ -24,9 +23,15 @@ interface ImageInputProps {
   setValue: UseFormSetValue<ExhibitionFormData>;
   id: string;
   defaultImage?: string | File | null;
+  /** 사진이 필요한데 없으면 빈 칸 테두리를 빨갛게 */
+  error?: boolean;
 }
 
-const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
+const ImageInput = ({
+  setValue,
+  defaultImage,
+  error = false,
+}: ImageInputProps) => {
   // 이 컴포넌트가 만든 미리보기 blob 주소. 바꾸거나 언마운트할 때 해제한다
   const objectUrlRef = useRef<string | null>(null);
 
@@ -107,36 +112,48 @@ const ImageInput = ({ setValue, defaultImage }: ImageInputProps) => {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-8">
       <label
         htmlFor="imageUpload"
-        className={`relative flex h-[360px] w-full cursor-pointer items-center justify-center rounded-sm px-[30px] py-6 ${
-          isValidSrc(img) ? '' : 'border-2 border-dashed border-main-300'
+        className={`group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-16 transition-colors duration-150 has-[:focus-visible]:shadow-ring ${
+          isValidSrc(img)
+            ? 'aspect-[16/9] bg-neutral-secondary'
+            : `h-[200px] border-2 border-dashed bg-neutral-tertiary hover:border-brand-strong hover:bg-brand-subtle ${error ? 'border-negative' : 'border-neutral-primary'}`
         }`}
       >
         {isValidSrc(img) ? (
           <Image
             src={img!}
             alt="미리보기 이미지"
-            layout="fill"
-            objectFit="cover"
-            className="rounded-sm"
+            fill
+            sizes="(max-width: 767px) 100vw, 840px"
+            className="object-cover"
           />
         ) : (
-          <div className="text-h1 flex items-center justify-center gap-2 text-gray-300">
-            <Picture fill={COLORS.gray300} />
-            사진 가져오기
+          <div className="flex flex-col items-center justify-center gap-12">
+            <Icon
+              name="image"
+              size={28}
+              className="text-neutral-tertiary group-hover:text-brand"
+            />
+            <span className="text-body1 font-bold text-neutral-secondary group-hover:text-brand">
+              사진 가져오기
+            </span>
           </div>
         )}
         <input
           type="file"
           id="imageUpload"
           accept="image/jpeg,image/png"
-          className="hidden"
+          // 미리보기가 생기면 label 안 글이 이미지 대체 글뿐이라 이름을 직접 준다
+          aria-label="사진 등록"
+          aria-invalid={error || undefined}
+          // 키보드로도 고를 수 있게 숨기기만 하고 포커스는 받는다. 포커스 표시는 바깥 label 이 그린다
+          className="sr-only"
           onChange={handleImageChange}
         />
       </label>
-      <WarningMessage text="이미지 등록시 750 × 360 사이즈로 등록해주세요" />
+      <WarningMessage text="목록·상세 화면에 16:9 비율로 보입니다. 1600 × 900 이상을 권장합니다 (최소 750 × 360)." />
     </div>
   );
 };
