@@ -132,11 +132,12 @@ const HistoryLedger = () => {
         </div>
 
         <section hidden={tab !== 'change'}>
-          {isRangeInvalid || (isError && !data) ? (
-            <Card padding="none">
-              <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
-                {filters}
-              </div>
+          {/* 필터를 카드 머리에 고정해 오류가 나도 입력 칸이 다시 만들어지지 않게 한다 */}
+          <Card padding="none" className="min-w-0 overflow-hidden">
+            <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+              {filters}
+            </div>
+            {isRangeInvalid || (isError && !data) ? (
               <div className="p-20">
                 {isRangeInvalid ? (
                   <p
@@ -152,24 +153,24 @@ const HistoryLedger = () => {
                   />
                 )}
               </div>
-            </Card>
-          ) : (
-            <RegistrationTable
-              toolbar={filters}
-              columns={COLUMNS}
-              rows={data?.items ?? []}
-              emptyText="조건에 맞는 변경 이력이 없습니다."
-              footerText="변경 이력"
-              footerCount={totalCount}
-              minWidth="900px"
-            >
-              {totalPage > 1 && (
-                <div className="flex justify-center">
-                  <NavigationBar totalPage={totalPage} />
-                </div>
-              )}
-            </RegistrationTable>
-          )}
+            ) : (
+              <RegistrationTable
+                bare
+                columns={COLUMNS}
+                rows={data?.items ?? []}
+                emptyText="조건에 맞는 변경 이력이 없습니다."
+                footerText="변경 이력"
+                footerCount={totalCount}
+                minWidth="900px"
+              >
+                {totalPage > 1 && (
+                  <div className="flex justify-center">
+                    <NavigationBar totalPage={totalPage} />
+                  </div>
+                )}
+              </RegistrationTable>
+            )}
+          </Card>
         </section>
 
         <div hidden={tab !== 'message'}>

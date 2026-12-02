@@ -234,11 +234,12 @@ const ApplicationActivitySection = ({
         />
       </div>
 
-      {isRangeInvalid || (isError && !data) ? (
-        <Card padding="none">
-          <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
-            {filters}
-          </div>
+      {/* 필터를 카드 머리에 고정해 오류가 나도 검색어·날짜 입력이 다시 만들어지지 않게 한다 */}
+      <Card padding="none" className="min-w-0 overflow-hidden">
+        <div className="border-b-1 border-solid border-neutral-tertiary px-20 py-16">
+          {filters}
+        </div>
+        {isRangeInvalid || (isError && !data) ? (
           <div className="p-20">
             {isRangeInvalid ? (
               <p role="alert" className="text-label1 font-medium text-negative">
@@ -251,38 +252,38 @@ const ApplicationActivitySection = ({
               />
             )}
           </div>
-        </Card>
-      ) : (
-        <RegistrationTable
-          toolbar={filters}
-          columns={COLUMNS}
-          rows={rows}
-          emptyText={
-            isPending
-              ? '불러오는 중입니다.'
-              : '조건에 맞는 처리 이력이 없습니다.'
-          }
-          footerText="신청 처리 이력"
-          footerCount={data?.totalElements ?? 0}
-          minWidth="1000px"
-        >
-          {isError ? (
-            <SectionError
-              message={getActivityErrorMessage(error)}
-              onRetry={() =>
-                isFetchNextPageError ? fetchNextPage() : refetch()
-              }
-            />
-          ) : (
-            hasNextPage && (
-              <LoadMoreButton
-                isLoading={isFetchingNextPage}
-                onClick={() => fetchNextPage()}
+        ) : (
+          <RegistrationTable
+            bare
+            columns={COLUMNS}
+            rows={rows}
+            emptyText={
+              isPending
+                ? '불러오는 중입니다.'
+                : '조건에 맞는 처리 이력이 없습니다.'
+            }
+            footerText="신청 처리 이력"
+            footerCount={data?.totalElements ?? 0}
+            minWidth="1000px"
+          >
+            {isError ? (
+              <SectionError
+                message={getActivityErrorMessage(error)}
+                onRetry={() =>
+                  isFetchNextPageError ? fetchNextPage() : refetch()
+                }
               />
-            )
-          )}
-        </RegistrationTable>
-      )}
+            ) : (
+              hasNextPage && (
+                <LoadMoreButton
+                  isLoading={isFetchingNextPage}
+                  onClick={() => fetchNextPage()}
+                />
+              )
+            )}
+          </RegistrationTable>
+        )}
+      </Card>
     </section>
   );
 };
