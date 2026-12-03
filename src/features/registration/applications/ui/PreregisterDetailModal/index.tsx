@@ -1,10 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnswerList } from '@/entities/form';
-import { XMark } from '@/shared/assets/icons';
 import { Button, Loading } from '@/shared/ui';
-import { formatDateTime, SectionError } from '../../../common';
+import {
+  DialogField,
+  DialogNote,
+  DialogSection,
+  formatDateTime,
+  RegistrationDialog,
+  SectionError,
+} from '../../../common';
 import { OCCUPATION_LABEL } from '../../../common/model/ledger';
 import {
   getPreregisterErrorMessage,
@@ -24,13 +30,6 @@ interface PreregisterDetailModalProps {
   sessionLabel: (sessionId: number) => string;
   onClose: () => void;
 }
-
-const Field = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex gap-16">
-    <dt className="w-[96px] flex-none text-body2r text-gray-500">{label}</dt>
-    <dd className="min-w-0 text-body2r text-black">{value}</dd>
-  </div>
-);
 
 const RELATION_LABEL = {
   REPRESENTATIVE: '대표자',
@@ -75,15 +74,19 @@ const CancelSection = ({
 
   if (!isConfirming) {
     return (
-      <section className="space-y-[10px]">
-        <p className="text-caption1r text-gray-400">
+      <div className="flex flex-col gap-12">
+        <DialogNote>
           이미 입장한 참가자이거나 취소 기간이 끝났으면 서버가 {action}를
           거절합니다.
-        </p>
-        <Button variant="white" onClick={() => setIsConfirming(true)}>
+        </DialogNote>
+        <Button
+          appearance="outlined"
+          color="negative"
+          onClick={() => setIsConfirming(true)}
+        >
           {action}
         </Button>
-      </section>
+      </div>
     );
   }
 
@@ -91,18 +94,21 @@ const CancelSection = ({
     <section
       role="alertdialog"
       aria-labelledby="preregister-cancel-title"
-      className="space-y-[12px] rounded-sm border-1 border-solid border-error p-18"
+      className="flex flex-col gap-12 rounded-16 border-1 border-solid border-negative bg-negative p-20 mobile:p-16"
     >
-      <p id="preregister-cancel-title" className="text-body2b text-black">
+      <p
+        id="preregister-cancel-title"
+        className="text-body1 font-bold text-neutral-primary"
+      >
         {isWithdrawal
           ? '선택한 대기 신청을 철회하시겠습니까? 철회한 대기 신청은 복구할 수 없습니다.'
           : '선택한 사전등록 신청을 취소하시겠습니까? 취소한 신청은 복구할 수 없습니다.'}
       </p>
       {isParty && (
-        <p className="text-caption1r text-gray-500">
+        <DialogNote>
           대표자는 동행자가 남아 있으면 혼자 취소할 수 없어 같은 일행을 함께
           취소합니다. 동행자만 취소하려면 동행자 행에서 취소하세요.
-        </p>
+        </DialogNote>
       )}
       {party.isError ? (
         <SectionError
@@ -118,30 +124,39 @@ const CancelSection = ({
         </div>
       ) : (
         <>
-          <ul className="space-y-4">
+          <ul className="flex flex-col gap-4">
             {targets.map((target) => (
-              <li key={target.id} className="text-body2r text-black">
+              <li
+                key={target.id}
+                className="text-label1 font-regular text-neutral-primary"
+              >
                 {target.name ?? '이름 없음'} · {RELATION_LABEL[target.relation]}
                 {target.relation === 'PARTY' && ` ${target.applicants}명`}
               </li>
             ))}
           </ul>
-          <p className="text-body2b text-black">총 {people}명</p>
+          <p className="text-label1 font-bold text-neutral-primary">
+            총 {people}명
+          </p>
         </>
       )}
-      <div className="flex gap-12">
+      <div className="flex gap-8 [&>*]:flex-1">
         <Button
-          disabled={!targets || cancellation.isPending}
-          onClick={handleConfirm}
-        >
-          {cancellation.isPending ? `${action} 중...` : '확인'}
-        </Button>
-        <Button
-          variant="white"
+          appearance="outlined"
+          color="assistive"
+          size="medium"
           disabled={cancellation.isPending}
           onClick={() => setIsConfirming(false)}
         >
           취소
+        </Button>
+        <Button
+          color="negative"
+          size="medium"
+          disabled={!targets || cancellation.isPending}
+          onClick={handleConfirm}
+        >
+          {cancellation.isPending ? `${action} 중...` : '확인'}
         </Button>
       </div>
     </section>
@@ -159,18 +174,6 @@ const PreregisterDetailModal = ({
     expoId,
     rowKey,
   );
-
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onClose]);
 
   const renderBody = () => {
     if (isLoading) {
@@ -198,84 +201,80 @@ const PreregisterDetailModal = ({
     } | null;
     return (
       <>
-        <section className="space-y-[10px]">
-          <p className="text-h3b text-black">
-            {row.isReservation ? '대기·처리중 일행 (대표자)' : '참가자'}
-          </p>
-          <dl className="space-y-8">
-            <Field label="이름" value={row.name ?? '-'} />
+        <DialogSection
+          title={row.isReservation ? '대기·처리중 일행 (대표자)' : '참가자'}
+        >
+          <dl className="flex flex-col gap-10">
+            <DialogField label="이름">{row.name ?? '-'}</DialogField>
             {!row.isReservation && (
-              <Field
-                label="구분"
-                value={row.relation === 'REPRESENTATIVE' ? '대표자' : '동행자'}
-              />
+              <DialogField label="구분">
+                {row.relation === 'REPRESENTATIVE' ? '대표자' : '동행자'}
+              </DialogField>
             )}
             {row.isReservation && (
-              <Field label="일행 인원" value={`${row.applicants}명`} />
+              <DialogField label="일행 인원">
+                {`${row.applicants}명`}
+              </DialogField>
             )}
-            <Field
-              label="직업"
-              value={row.occupation ? OCCUPATION_LABEL[row.occupation] : '-'}
-            />
-            <Field label="개인 번호" value={row.phoneNumber ?? '없음'} />
+            <DialogField label="직업">
+              {row.occupation ? OCCUPATION_LABEL[row.occupation] : '-'}
+            </DialogField>
+            <DialogField label="개인 번호">
+              {row.phoneNumber ?? '없음'}
+            </DialogField>
             {data.participant && (
-              <Field
-                label="대표 수신 번호"
-                value={data.participant.notificationPhoneNumber ?? '없음'}
-              />
+              <DialogField label="대표 수신 번호">
+                {data.participant.notificationPhoneNumber ?? '없음'}
+              </DialogField>
             )}
           </dl>
           {row.isReservation && (
-            <p className="text-caption1r text-gray-400">
+            <DialogNote>
               User 저장 전이라 참가자 ID와 QR이 없습니다. 동행자는 아래 제출
               당시 답변으로 확인합니다.
-            </p>
+            </DialogNote>
           )}
-        </section>
+        </DialogSection>
 
-        <section className="space-y-[10px]">
-          <p className="text-h3b text-black">신청</p>
-          <dl className="space-y-8">
-            <Field label="회차" value={sessionLabel(row.sessionId)} />
-            <Field label="상태" value={PREREGISTER_STATUS_LABEL[row.status]} />
+        <DialogSection title="신청">
+          <dl className="flex flex-col gap-10">
+            <DialogField label="회차">
+              {sessionLabel(row.sessionId)}
+            </DialogField>
+            <DialogField label="상태">
+              {PREREGISTER_STATUS_LABEL[row.status]}
+            </DialogField>
             {row.cancellationActor && (
-              <Field
-                label="취소 처리"
-                value={`${row.cancellationActor}${row.cancelledAt ? ` · ${formatDateTime(row.cancelledAt)}` : ''}`}
-              />
+              <DialogField label="취소 처리">
+                {`${row.cancellationActor}${row.cancelledAt ? ` · ${formatDateTime(row.cancelledAt)}` : ''}`}
+              </DialogField>
             )}
-            <Field
-              label="신청일시"
-              value={
-                row.createdAt ? formatDateTime(row.createdAt) : '기록 없음'
-              }
-            />
-            <Field
-              label="행 ID"
-              value={<span className="break-all">{data.key}</span>}
-            />
+            <DialogField label="신청일시">
+              {row.createdAt ? formatDateTime(row.createdAt) : '기록 없음'}
+            </DialogField>
+            <DialogField label="행 ID">
+              <span className="break-all">{data.key}</span>
+            </DialogField>
           </dl>
-        </section>
+        </DialogSection>
 
         {data.participant && (
-          <section className="space-y-[10px]">
-            <p className="text-h3b text-black">참가자 등록 답변 (현재)</p>
+          <DialogSection title="참가자 등록 답변 (현재)">
             <AnswerList
               questions={null}
               answers={participantInfo?.answers ?? null}
               currentInfo
             />
-          </section>
+          </DialogSection>
         )}
 
         {data.reservation && (
-          <section className="space-y-[10px]">
-            <p className="text-h3b text-black">제출 당시 답변</p>
+          <DialogSection title="제출 당시 답변">
             <AnswerList
               questions={data.reservation.questions ?? null}
               answers={parseInformationJson(data.reservation.informationJson)}
             />
-          </section>
+          </DialogSection>
         )}
 
         {isPreregisterCancellable(row) && (
@@ -286,32 +285,14 @@ const PreregisterDetailModal = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
-      onClick={onClose}
+    <RegistrationDialog
+      titleId="preregister-detail-title"
+      title="사전등록 상세"
+      closeOnOverlayClick
+      onClose={onClose}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="preregister-detail-title"
-        onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[90vh] w-full max-w-[640px] flex-col gap-[32px] overflow-y-auto rounded-sm bg-white px-[40px] py-[36px] mobile:px-20"
-      >
-        <div className="flex items-center">
-          <p
-            id="preregister-detail-title"
-            className="flex-grow text-center text-h2r text-black mobile:text-body1r"
-          >
-            사전등록 상세
-          </p>
-          <button type="button" onClick={onClose} aria-label="닫기">
-            <XMark />
-          </button>
-        </div>
-        {renderBody()}
-      </div>
-    </div>
+      {renderBody()}
+    </RegistrationDialog>
   );
 };
 

@@ -51,9 +51,7 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     label: '접수번호',
     flex: 0.9,
     sortKey: 'receipt',
-    render: (row) => (
-      <p className="truncate text-caption1r">#{row.receiptNumber}</p>
-    ),
+    render: (row) => <p className="truncate">#{row.receiptNumber}</p>,
   },
   {
     key: 'name',
@@ -61,13 +59,13 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     flex: 1,
     render: (row) => (
       <>
-        <p className="truncate text-black">{row.name}</p>
-        <p className="text-caption2r">
+        <p className="truncate font-medium text-neutral-primary">{row.name}</p>
+        <p className="text-caption1 font-regular">
           {row.isRepresentative ? '대표' : '동행'}
         </p>
         {/* 연수 연결은 직업과 섞지 않고 따로 표시한다 */}
         {row.linkedTraineeId !== null && (
-          <p className="text-caption2r text-main-600">연수 연결</p>
+          <p className="text-caption1 font-regular text-brand">연수 연결</p>
         )}
       </>
     ),
@@ -79,10 +77,16 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     // 두 번호를 구분해 보여 주고, 없는 번호를 다른 번호로 채워 발송 가능한 것처럼 보이게 하지 않는다
     render: (row) => (
       <>
-        <p className={row.phoneNumber ? 'text-black' : 'text-gray-300'}>
+        <p
+          className={
+            row.phoneNumber
+              ? 'font-medium text-neutral-primary'
+              : 'text-neutral-quaternary'
+          }
+        >
           {row.phoneNumber ?? '개인 번호 없음'}
         </p>
-        <p className="text-caption2r">
+        <p className="text-caption1 font-regular">
           {row.notificationPhoneNumber
             ? `수신 ${row.notificationPhoneNumber}`
             : '수신 번호 없음'}
@@ -95,7 +99,7 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     label: '직업',
     flex: 1,
     render: (row) => (
-      <p className="truncate text-black">
+      <p className="truncate font-medium text-neutral-primary">
         {row.occupation ? OCCUPATION_LABEL[row.occupation] : '-'}
       </p>
     ),
@@ -107,8 +111,8 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     sortKey: 'program',
     render: (row) => (
       <>
-        <p className="truncate text-black">{row.title}</p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+        <p className="truncate font-medium text-neutral-primary">{row.title}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-4">
           <StatusBadge tone="gray">
             {PROGRAM_TYPE_LABEL[row.programType]}
           </StatusBadge>
@@ -127,9 +131,7 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     flex: 1.3,
     sortKey: 'session',
     render: (row) => (
-      <p className="text-caption1r">
-        {formatDefinitionSchedule(row.startedAt, row.endedAt)}
-      </p>
+      <p>{formatDefinitionSchedule(row.startedAt, row.endedAt)}</p>
     ),
   },
   {
@@ -140,17 +142,17 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     render: ({ capacity }) =>
       capacity ? (
         <>
-          <p className="text-black">
+          <p className="font-medium text-neutral-primary">
             확정 {capacity.confirmed}/{capacity.capacity}
           </p>
           <p
-            className={`text-caption2r ${capacity.confirmed >= capacity.capacity ? 'text-error' : 'text-main-600'}`}
+            className={`text-caption1 font-regular ${capacity.confirmed >= capacity.capacity ? 'text-negative' : 'text-brand'}`}
           >
             공석 {Math.max(capacity.capacity - capacity.confirmed, 0)}석
           </p>
         </>
       ) : (
-        <p className="text-gray-300">-</p>
+        <p className="text-neutral-quaternary">-</p>
       ),
   },
   {
@@ -158,14 +160,13 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     label: '신청일시',
     flex: 1.1,
     sortKey: 'created',
-    render: (row) => (
-      <p className="text-caption1r">{formatDateTime(row.createdAt)}</p>
-    ),
+    render: (row) => <p>{formatDateTime(row.createdAt)}</p>,
   },
   {
     key: 'status',
     label: '상태',
     flex: 0.7,
+    align: 'center',
     render: (row) => (
       <StatusBadge tone={LEDGER_STATUS_TONE[row.status]}>
         {LEDGER_STATUS_LABEL[row.status]}
@@ -173,6 +174,31 @@ const COLUMNS: TableColumn<LedgerViewRow>[] = [
     ),
   },
 ];
+
+const renderMobileRow = (row: LedgerViewRow) => (
+  <div className="space-y-4">
+    <div className="flex items-center justify-between gap-8">
+      <div className="min-w-0">
+        <p className="truncate text-body2 font-bold text-neutral-primary">
+          {row.name}
+        </p>
+        <p className="text-caption1 font-regular text-neutral-tertiary">
+          {row.isRepresentative ? '대표' : '동행'} · #{row.receiptNumber}
+        </p>
+      </div>
+      <StatusBadge tone={LEDGER_STATUS_TONE[row.status]}>
+        {LEDGER_STATUS_LABEL[row.status]}
+      </StatusBadge>
+    </div>
+    <p className="truncate text-label1 font-medium text-neutral-secondary">
+      {row.title}
+    </p>
+    <p className="text-caption1 font-regular">
+      {formatDefinitionSchedule(row.startedAt, row.endedAt)} ·{' '}
+      {row.phoneNumber ?? '개인 번호 없음'}
+    </p>
+  </div>
+);
 
 interface LedgerTableProps {
   rows: LedgerViewRow[];
@@ -184,6 +210,8 @@ interface LedgerTableProps {
   onTogglePage: () => void;
   onRowClick: (row: LedgerViewRow) => void;
   footerActions?: ReactNode;
+  /** 이미 카드 안에 있을 때 카드 틀 없이 그린다 */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -197,6 +225,7 @@ const LedgerTable = ({
   onTogglePage,
   onRowClick,
   footerActions,
+  bare,
   children,
 }: LedgerTableProps) => (
   <RegistrationTable
@@ -206,12 +235,14 @@ const LedgerTable = ({
     footerText="검색 결과"
     footerCount={totalCount}
     footerActions={footerActions}
+    bare={bare}
     maxHeight="none"
-    minWidth="1120px"
+    minWidth="1040px"
     selectedIds={selectedIds}
     onToggleRow={onToggle}
     onToggleAll={onTogglePage}
     onRowClick={onRowClick}
+    mobileRender={renderMobileRow}
     sort={toTableSort(sort)}
     // 같은 열을 다시 누르면 방향을 바꾸고, 다른 열은 오름차순부터 시작한다
     onSort={(key) => {

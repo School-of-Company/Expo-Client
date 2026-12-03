@@ -1,14 +1,18 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
-import { XMark } from '@/shared/assets/icons';
-import { CheckBoxIcon, CheckedBoxIcon } from '@/shared/assets/svg';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getErrorStatus } from '@/shared/libs/http/apiError';
-import { useModalDialog } from '@/shared/model';
 import { useExpoDetail } from '@/shared/queries';
-import { Button, Loading } from '@/shared/ui';
-import { formatDateTime, SectionError } from '../../../common';
+import { Button, confirmDialog, Icon, Loading, TextButton } from '@/shared/ui';
+import {
+  DialogNote,
+  DialogSection,
+  formatDateTime,
+  OptionCard,
+  RegistrationDialog,
+  SectionError,
+} from '../../../common';
 import {
   GroupMessageChannel,
   GroupMessagePreview,
@@ -57,6 +61,10 @@ const CHANNEL_LABEL: Record<GroupMessageChannel, string> = {
   KAKAO: '카카오 알림톡',
 };
 
+// 입력 칸 공통 모양
+const FIELD =
+  'w-full rounded-14 border-1 border-solid border-neutral-secondary bg-neutral-primary px-14 text-body2 font-regular text-neutral-primary outline-none transition-[border-color,box-shadow] duration-150 hover:border-neutral-primary focus:border-brand-strong focus:shadow-ring disabled:bg-disable';
+
 const errorMessage = (error: unknown) =>
   getErrorStatus(error) === 409
     ? '대상이나 권한이 바뀌었습니다. 미리보기를 다시 만들어 주세요.'
@@ -92,9 +100,6 @@ const GroupMessageModal = ({
   const config = useGroupMessageConfig(expoId);
   const job = useGroupMessageJob(expoId, jobId);
   const expo = useExpoDetail(expoId);
-
-  // 닫기 버튼과 같이 Escape 로도 닫는다. 보내기 버튼은 기본 포커스로 두지 않는다
-  const dialogRef = useModalDialog({ onClose });
 
   // 사전등록 대상은 Notification 이 계약을 선언해야 보낼 수 있다. 없으면 서버도 503 으로 닫는다
   const isTargetSupported =
@@ -214,7 +219,7 @@ const GroupMessageModal = ({
     },
   });
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (!preview || !isPreviewCurrent || executeMutation.isPending) return;
     if (Date.parse(preview.result.expiresAt) <= Date.now()) {
       setPreview(null);
@@ -224,12 +229,12 @@ const GroupMessageModal = ({
       return;
     }
     const { recipientCount, messageCount } = preview.result;
-    if (
-      !window.confirm(
-        `${recipientCount}개 번호로 ${CHANNEL_LABEL[channel]} ${messageCount}건을 보낼까요? 보낸 뒤에는 취소할 수 없습니다.`,
-      )
-    )
-      return;
+    const ok = await confirmDialog({
+      title: `${recipientCount}개 번호로 ${CHANNEL_LABEL[channel]} ${messageCount}건을 보낼까요?`,
+      description: '보낸 뒤에는 취소할 수 없습니다.',
+      confirmLabel: '보내기',
+    });
+    if (!ok) return;
     setNotice(null);
     executeMutation.mutate();
   };
@@ -248,31 +253,41 @@ const GroupMessageModal = ({
     if (jobGone) resetJob();
   }, [jobGone]);
 
-  const handleRetry = () => {
+  const handleRetry = async () => {
     if (!last || retryMutation.isPending) return;
-    if (
-      !window.confirm(
-        `확정 실패 ${jobData?.counts.failed ?? 0}건을 다시 보낼까요? 보낸 뒤에는 취소할 수 없습니다.`,
-      )
-    )
-      return;
+    const ok = await confirmDialog({
+      title: `확정 실패 ${jobData?.counts.failed ?? 0}건을 다시 보낼까요?`,
+      description: '보낸 뒤에는 취소할 수 없습니다.',
+      confirmLabel: '다시 보내기',
+    });
+    if (!ok) return;
     retryMutation.mutate();
   };
 
   const isEditable = jobId === null;
 
   // 작성 중인 내용이 있으면 덮어쓰기 전에 묻는다
-  const handleTemplateClick = (templateBody: string) => {
+  const handleTemplateClick = async (templateBody: string) => {
     if (
       body.trim() !== '' &&
       body !== templateBody &&
-      !window.confirm('작성 중인 내용을 예시 문구로 바꿀까요?')
+      !(await confirmDialog({
+        title: '작성 중인 내용을 예시 문구로 바꿀까요?',
+        description: '지금 쓴 내용은 사라집니다.',
+        confirmLabel: '바꾸기',
+      }))
     )
       return;
     setBody(templateBody.slice(0, GROUP_MESSAGE_MAX_LENGTH));
   };
   const mutationError =
     previewMutation.error ?? executeMutation.error ?? retryMutation.error;
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // 버튼은 아래에 고정돼 있어, 본문 끝에 붙는 오류가 화면 밖이면 보이게 스크롤한다
+  useEffect(() => {
+    if (notice || mutationError)
+      errorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [notice, mutationError]);
   // Notification 서버는 작업을 만들 때 저장한 fingerprint 와만 비교해서, 새 미리보기로는 재시도가 통과하지 못한다
   const retryStaleMessage =
     '대상이 바뀌어 이 작업은 재시도할 수 없습니다. 창을 닫고 필요한 대상만 새로 선택해 발송해 주세요.';
@@ -295,14 +310,14 @@ const GroupMessageModal = ({
     }
     if (config.data?.enabled && !isTargetSupported) {
       return (
-        <p role="status" className="text-body2r text-gray-500">
+        <p role="status" className="text-label1 text-neutral-tertiary">
           알림 서버가 아직 사전등록 대상 발송을 지원하지 않습니다. 지원 배포 후
           다시 시도해주세요.
         </p>
       );
     }
     return (
-      <p role="status" className="text-body2r text-gray-500">
+      <p role="status" className="text-label1 text-neutral-tertiary">
         지금은 문자·알림톡 발송이 모두 꺼져 있습니다. 알림 서버 설정을
         확인해주세요.
       </p>
@@ -311,201 +326,210 @@ const GroupMessageModal = ({
 
   const jobData = job.data;
   const isJobFinal = jobData ? isFinalJobStatus(jobData.status) : false;
+  const hasChannel = smsEnabled || kakaoEnabled;
+
+  // 작성 중·발송 끝에만 아래 버튼이 있다. 발송 중이거나 설정이 꺼져 있으면 없다
+  const footer = !hasChannel ? undefined : jobId === null ? (
+    <>
+      <Button
+        appearance="outlined"
+        color="assistive"
+        disabled={!hasContent || !!scopeBlocker || previewMutation.isPending}
+        onClick={() => previewMutation.mutate()}
+      >
+        {previewMutation.isPending
+          ? '만드는 중...'
+          : preview
+            ? '다시 미리보기'
+            : '미리보기'}
+      </Button>
+      <Button
+        leadingIcon="send"
+        disabled={
+          !isPreviewCurrent ||
+          previewMutation.isPending ||
+          preview?.result.recipientCount === 0 ||
+          executeMutation.isPending
+        }
+        onClick={handleSend}
+      >
+        {executeMutation.isPending ? '시작하는 중...' : '보내기'}
+      </Button>
+    </>
+  ) : isJobFinal ? (
+    <>
+      {(jobData?.counts.failed ?? 0) > 0 && !retryStale && (
+        <Button
+          appearance="outlined"
+          color="assistive"
+          disabled={retryMutation.isPending}
+          onClick={handleRetry}
+        >
+          {retryMutation.isPending
+            ? '재시도 요청 중...'
+            : `실패 ${jobData?.counts.failed}건 재시도`}
+        </Button>
+      )}
+      <Button appearance="outlined" color="assistive" onClick={resetJob}>
+        {retryStale ? '대상 다시 확인' : '새로 보내기'}
+      </Button>
+    </>
+  ) : undefined;
 
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+    <RegistrationDialog
+      titleId="group-message-title"
+      title="문자·알림톡 보내기"
+      size="wide"
+      onClose={onClose}
+      footer={footer}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="group-message-title"
-        tabIndex={-1}
-        className="flex max-h-[90vh] w-full max-w-[792px] flex-col gap-[32px] overflow-y-auto rounded-sm bg-white px-[40px] py-[36px] outline-none mobile:px-20"
-      >
-        <div className="flex items-center">
-          <p
-            id="group-message-title"
-            className="flex-grow text-center text-h2r text-black mobile:text-body1r"
-          >
-            문자·알림톡 보내기
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="닫기"
-            className="-m-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center"
-          >
-            <XMark />
-          </button>
-        </div>
-
-        {!smsEnabled && !kakaoEnabled ? (
-          renderConfigGate()
-        ) : (
-          <>
-            <section className="space-y-[10px]">
-              <p className="text-h3b text-black">받는 대상</p>
-              <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-                {(
-                  [
-                    ['SELECTED', '선택한 신청', selectedIds.length],
-                    ['FILTERED', '현재 필터 전체', filterCount],
-                  ] as const
-                ).map(([value, label, count]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    disabled={!isEditable}
-                    onClick={() => setScope(value)}
-                    className={`flex items-center gap-12 rounded-sm border-1 border-solid px-16 py-12 text-left duration-200 ${
-                      scope === value ? 'border-main-600' : 'border-gray-200'
-                    }`}
-                  >
-                    {scope === value ? <CheckedBoxIcon /> : <CheckBoxIcon />}
-                    <span className="text-body2r text-black">{label}</span>
-                    <span className="ml-auto text-body2r text-main-600">
+      {!hasChannel ? (
+        renderConfigGate()
+      ) : (
+        <>
+          <DialogSection title="받는 대상">
+            <div className="grid grid-cols-2 gap-8 mobile:grid-cols-1">
+              {(
+                [
+                  ['SELECTED', '선택한 신청', selectedIds.length],
+                  ['FILTERED', '현재 필터 전체', filterCount],
+                ] as const
+              ).map(([value, label, count]) => (
+                <OptionCard
+                  key={value}
+                  selected={scope === value}
+                  disabled={!isEditable}
+                  onClick={() => setScope(value)}
+                  label={label}
+                  trailing={
+                    <span className="text-label1 font-bold text-brand">
                       {count}
                     </span>
-                  </button>
-                ))}
-              </div>
-              <p className="text-caption1r text-gray-500">
-                신청한 참가자의 대표자 번호로 보냅니다. 개인 번호나 알림 번호로
-                대신 보내지 않습니다. 필터 전체는 최대 5,000건입니다.
-              </p>
-              {scopeBlocker && (
-                <p role="alert" className="text-caption1r text-error">
-                  {scopeBlocker}
-                </p>
-              )}
-            </section>
+                  }
+                />
+              ))}
+            </div>
+            <DialogNote>
+              신청한 참가자의 대표자 번호로 보냅니다. 개인 번호나 알림 번호로
+              대신 보내지 않습니다. 필터 전체는 최대 5,000건입니다.
+            </DialogNote>
+            {scopeBlocker && (
+              <DialogNote role="alert" tone="negative">
+                {scopeBlocker}
+              </DialogNote>
+            )}
+          </DialogSection>
 
-            <section className="space-y-[10px]">
-              <p className="text-h3b text-black">발송 수단</p>
-              <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-                {(['SMS', 'KAKAO'] as const).map((value) => {
-                  const enabled = value === 'SMS' ? smsEnabled : kakaoEnabled;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      disabled={!isEditable || !enabled}
-                      onClick={() => setChannel(value)}
-                      className={`flex items-center gap-12 rounded-sm border-1 border-solid px-16 py-12 text-left duration-200 disabled:opacity-50 ${
-                        channel === value
-                          ? 'border-main-600'
-                          : 'border-gray-200'
-                      }`}
-                    >
-                      {channel === value ? (
-                        <CheckedBoxIcon />
-                      ) : (
-                        <CheckBoxIcon />
-                      )}
-                      <span className="text-body2r text-black">
-                        {CHANNEL_LABEL[value]}
-                      </span>
-                      {!enabled && (
-                        <span className="ml-auto text-caption1r text-gray-400">
+          <DialogSection title="발송 수단">
+            <div className="grid grid-cols-2 gap-8 mobile:grid-cols-1">
+              {(['SMS', 'KAKAO'] as const).map((value) => {
+                const enabled = value === 'SMS' ? smsEnabled : kakaoEnabled;
+                return (
+                  <OptionCard
+                    key={value}
+                    selected={channel === value}
+                    disabled={!isEditable || !enabled}
+                    onClick={() => setChannel(value)}
+                    label={CHANNEL_LABEL[value]}
+                    trailing={
+                      !enabled && (
+                        <span className="text-caption1 font-medium text-neutral-quaternary">
                           사용 불가
                         </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-caption1r text-gray-500">
-                카카오는 알림톡과 같은 내용의 문자를 함께 보내며, 알림톡과 문자
-                요금이 함께 발생합니다. 카카오톡을 받을 수 없는 번호(미가입·채널
-                차단)는 문자만 받습니다.
-              </p>
-            </section>
+                      )
+                    }
+                  />
+                );
+              })}
+            </div>
+            <DialogNote>
+              카카오는 알림톡과 같은 내용의 문자를 함께 보내며, 알림톡과 문자
+              요금이 함께 발생합니다. 카카오톡을 받을 수 없는 번호(미가입·채널
+              차단)는 문자만 받습니다.
+            </DialogNote>
+          </DialogSection>
 
-            {channel === 'SMS' ? (
-              <section className="space-y-[10px]">
-                <label
-                  htmlFor="group-message-body"
-                  className="text-h3b text-black"
-                >
-                  내용
-                </label>
-                {messageTemplates.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-8">
-                    <span className="text-caption1r text-gray-400">
-                      예시 문구
-                    </span>
-                    {messageTemplates.map((template) => (
-                      <button
-                        key={template.id}
-                        type="button"
-                        disabled={!isEditable || expo.isLoading}
-                        onClick={() => handleTemplateClick(template.body)}
-                        className="rounded-full bg-main-100 px-12 py-4 text-caption1r text-main-600 hover:bg-main-200"
-                      >
-                        {template.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <textarea
-                  id="group-message-body"
-                  value={body}
-                  disabled={!isEditable}
-                  maxLength={GROUP_MESSAGE_MAX_LENGTH}
-                  onChange={(event) => setBody(event.target.value)}
-                  rows={6}
-                  placeholder="보낼 내용을 입력하세요"
-                  className="w-full resize-none rounded-sm border-1 border-solid border-gray-200 px-16 py-12 text-body2r text-black outline-none focus:border-main-600"
-                />
+          {channel === 'SMS' ? (
+            <section className="flex flex-col gap-12">
+              <label
+                htmlFor="group-message-body"
+                className="text-body1 font-bold text-neutral-primary"
+              >
+                내용
+              </label>
+              {messageTemplates.length > 0 && (
                 <div className="flex flex-wrap items-center gap-8">
-                  {GROUP_MESSAGE_VARIABLES.map((variable) => (
+                  <span className="text-caption1 text-neutral-quaternary">
+                    예시 문구
+                  </span>
+                  {messageTemplates.map((template) => (
                     <button
-                      key={variable}
+                      key={template.id}
                       type="button"
-                      disabled={!isEditable}
-                      onClick={() =>
-                        setBody((prev) =>
-                          `${prev}${variable}`.slice(
-                            0,
-                            GROUP_MESSAGE_MAX_LENGTH,
-                          ),
-                        )
-                      }
-                      className="rounded-sm border-1 border-solid border-gray-200 px-12 py-6 text-caption1r text-gray-500 hover:border-main-600 hover:text-main-600"
+                      disabled={!isEditable || expo.isLoading}
+                      onClick={() => handleTemplateClick(template.body)}
+                      className="interaction h-28 rounded-8 bg-brand-subtle px-10 text-caption1 font-bold text-brand focus-visible:shadow-ring disabled:opacity-40"
                     >
-                      {variable}
+                      {template.label}
                     </button>
                   ))}
-                  <span className="ml-auto text-caption1r text-gray-400">
-                    {body.length}/{GROUP_MESSAGE_MAX_LENGTH}
-                  </span>
                 </div>
-                <p className="text-caption1r text-gray-500">
-                  변수를 쓰면 신청별로 문구를 만들고, 변수가 없으면 같은
-                  번호에는 한 번만 보냅니다.
-                </p>
-                <p className="text-caption1r text-error">
-                  {'{장소}'}는 사전등록 회차와 장소를 입력한 프로그램·연수
-                  회차에만 있어, 장소가 없는 신청은 발송에서 빠집니다.
-                </p>
-              </section>
-            ) : (
-              <section className="space-y-[10px]">
-                <label
-                  htmlFor="group-message-template"
-                  className="text-h3b text-black"
-                >
-                  승인 템플릿
-                </label>
+              )}
+              <textarea
+                id="group-message-body"
+                value={body}
+                disabled={!isEditable}
+                maxLength={GROUP_MESSAGE_MAX_LENGTH}
+                onChange={(event) => setBody(event.target.value)}
+                rows={6}
+                placeholder="보낼 내용을 입력하세요"
+                className={`${FIELD} resize-none py-12`}
+              />
+              <div className="flex flex-wrap items-center gap-8">
+                {GROUP_MESSAGE_VARIABLES.map((variable) => (
+                  <button
+                    key={variable}
+                    type="button"
+                    disabled={!isEditable}
+                    onClick={() =>
+                      setBody((prev) =>
+                        `${prev}${variable}`.slice(0, GROUP_MESSAGE_MAX_LENGTH),
+                      )
+                    }
+                    className="interaction h-28 rounded-8 border-1 border-solid border-neutral-secondary px-10 text-caption1 font-medium text-neutral-secondary focus-visible:shadow-ring disabled:opacity-40"
+                  >
+                    {variable}
+                  </button>
+                ))}
+                <span className="ml-auto text-caption1 text-neutral-quaternary">
+                  {body.length}/{GROUP_MESSAGE_MAX_LENGTH}
+                </span>
+              </div>
+              <DialogNote>
+                변수를 쓰면 신청별로 문구를 만들고, 변수가 없으면 같은 번호에는
+                한 번만 보냅니다.
+              </DialogNote>
+              <DialogNote tone="negative">
+                {'{장소}'}는 사전등록 회차와 장소를 입력한 프로그램·연수
+                회차에만 있어, 장소가 없는 신청은 발송에서 빠집니다.
+              </DialogNote>
+            </section>
+          ) : (
+            <section className="flex flex-col gap-12">
+              <label
+                htmlFor="group-message-template"
+                className="text-body1 font-bold text-neutral-primary"
+              >
+                승인 템플릿
+              </label>
+              <div className="relative">
                 <select
                   id="group-message-template"
                   value={templateId}
                   disabled={!isEditable}
                   onChange={(event) => setTemplateId(event.target.value)}
-                  className="w-full rounded-sm border-1 border-solid border-gray-200 bg-white px-16 py-12 text-body2r text-black outline-none focus:border-main-600"
+                  className={`${FIELD} h-48 cursor-pointer appearance-none pr-40`}
                 >
                   <option value="">템플릿을 선택하세요</option>
                   {kakaoTemplates.map((item) => (
@@ -514,179 +538,139 @@ const GroupMessageModal = ({
                     </option>
                   ))}
                 </select>
-                {kakaoTemplates.length === 0 && (
-                  <p role="status" className="text-caption1r text-gray-500">
-                    선택할 수 있는 승인 템플릿이 없습니다.
-                  </p>
-                )}
-                {template && <KakaoTemplatePanel template={template} />}
-              </section>
-            )}
-
-            {preview && (
-              <section className="space-y-[10px]">
-                <div className="flex items-center justify-between gap-12">
-                  <p className="text-h3b text-black">미리보기</p>
-                  <button
-                    type="button"
-                    onClick={() => setPreview(null)}
-                    className="text-caption1r text-gray-500 hover:text-main-600"
-                  >
-                    미리보기 닫기
-                  </button>
-                </div>
-                <p className="text-caption1r text-gray-500">
-                  미리보기는 아직 발송 전입니다. 보내기를 눌러야 발송됩니다.
-                </p>
-                {previewStatus === 'CHANGED' && (
-                  <p role="status" className="text-caption1r text-error">
-                    미리보기 이후 대상이나 내용이 바뀌었습니다. 다시 미리보기를
-                    만들어야 보낼 수 있습니다.
-                  </p>
-                )}
-                {previewStatus === 'EXPIRED' && (
-                  <p role="status" className="text-caption1r text-error">
-                    미리보기 유효 시간이 지났습니다. 다시 미리보기를 만들어야
-                    보낼 수 있습니다.
-                  </p>
-                )}
-                <div
-                  className={`space-y-[10px] ${
-                    isPreviewCurrent && !previewMutation.isPending
-                      ? ''
-                      : 'opacity-40'
-                  }`}
-                >
-                  <p className="text-body2r text-gray-500">
-                    신청 {preview.result.applicationCount}건 · 수신 번호{' '}
-                    <span className="text-main-600">
-                      {preview.result.recipientCount}
-                    </span>
-                    개 · 문자 {preview.result.messageCount}건 · 제외{' '}
-                    {preview.result.missingCount}건 (유효{' '}
-                    {formatDateTime(preview.result.expiresAt)}까지)
-                  </p>
-                  <ul className="max-h-[240px] space-y-8 overflow-y-auto rounded-sm border-1 border-solid border-gray-200 px-16 py-12">
-                    {preview.result.items
-                      .slice(0, PREVIEW_ITEM_LIMIT)
-                      .map((item) => (
-                        <li
-                          key={item.targetId}
-                          className="space-y-4 text-body2r"
-                        >
-                          <p className="text-gray-500">
-                            {item.recipientMasked ?? '번호 없음'}
-                            {item.missingReason && (
-                              <span className="text-error">
-                                {' '}
-                                · 제외:{' '}
-                                {MISSING_REASON_LABEL[item.missingReason] ??
-                                  item.missingReason}
-                              </span>
-                            )}
-                          </p>
-                          {item.content && (
-                            <p className="whitespace-pre-wrap text-black">
-                              {item.content}
-                            </p>
-                          )}
-                        </li>
-                      ))}
-                  </ul>
-                  {preview.result.items.length > PREVIEW_ITEM_LIMIT && (
-                    <p className="text-caption1r text-gray-400">
-                      앞 {PREVIEW_ITEM_LIMIT}건만 표시합니다.
-                    </p>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {jobData && (
-              <section className="space-y-[10px]" aria-live="polite">
-                <p className="text-h3b text-black">
-                  발송 상태 · {JOB_STATUS_LABEL[jobData.status]}
-                </p>
-                <p className="text-body2r text-gray-500">
-                  전체 {jobData.counts.total} · 전달{' '}
-                  {jobData.counts.delivered + jobData.counts.accepted} · 진행{' '}
-                  {jobData.counts.pending + jobData.counts.sending} · 실패{' '}
-                  {jobData.counts.failed} · 결과 불명 {jobData.counts.unknown} ·
-                  제외 {jobData.counts.missing}
-                </p>
-                {!isJobFinal && (
-                  <p className="text-caption1r text-gray-400">
-                    창을 닫아도 발송은 계속됩니다.
-                  </p>
-                )}
-                {jobData.counts.unknown > 0 && (
-                  <p className="text-caption1r text-gray-400">
-                    결과 불명 건은 중복 발송을 막기 위해 재시도하지 않습니다.
-                  </p>
-                )}
-                <GroupMessageJobItems items={jobData.items} />
-              </section>
-            )}
-
-            {(notice || mutationError) && (
-              <p role="alert" className="text-body2r text-error">
-                {retryStale
-                  ? retryStaleMessage
-                  : (notice ?? errorMessage(mutationError))}
-              </p>
-            )}
-
-            {jobId === null ? (
-              <div className="grid grid-cols-2 gap-12">
-                <Button
-                  variant="white"
-                  disabled={
-                    !hasContent || !!scopeBlocker || previewMutation.isPending
-                  }
-                  onClick={() => previewMutation.mutate()}
-                >
-                  {previewMutation.isPending
-                    ? '만드는 중...'
-                    : preview
-                      ? '다시 미리보기'
-                      : '미리보기'}
-                </Button>
-                <Button
-                  disabled={
-                    !isPreviewCurrent ||
-                    previewMutation.isPending ||
-                    preview?.result.recipientCount === 0 ||
-                    executeMutation.isPending
-                  }
-                  onClick={handleSend}
-                >
-                  {executeMutation.isPending ? '시작하는 중...' : '보내기'}
-                </Button>
+                <Icon
+                  name="chevronDown"
+                  size={20}
+                  className="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 text-neutral-tertiary"
+                />
               </div>
-            ) : (
-              isJobFinal && (
-                <div className="grid grid-cols-2 gap-12">
-                  {(jobData?.counts.failed ?? 0) > 0 && !retryStale && (
-                    <Button
-                      variant="white"
-                      disabled={retryMutation.isPending}
-                      onClick={handleRetry}
-                    >
-                      {retryMutation.isPending
-                        ? '재시도 요청 중...'
-                        : `실패 ${jobData?.counts.failed}건 재시도`}
-                    </Button>
-                  )}
-                  <Button variant="white" onClick={resetJob}>
-                    {retryStale ? '대상 다시 확인' : '새로 보내기'}
-                  </Button>
-                </div>
-              )
-            )}
-          </>
-        )}
-      </div>
-    </div>
+              {kakaoTemplates.length === 0 && (
+                <DialogNote role="status">
+                  선택할 수 있는 승인 템플릿이 없습니다.
+                </DialogNote>
+              )}
+              {template && <KakaoTemplatePanel template={template} />}
+            </section>
+          )}
+
+          {preview && (
+            <DialogSection
+              title="미리보기"
+              action={
+                <TextButton
+                  size="small"
+                  color="assistive"
+                  onClick={() => setPreview(null)}
+                >
+                  미리보기 닫기
+                </TextButton>
+              }
+            >
+              <DialogNote>
+                미리보기는 아직 발송 전입니다. 보내기를 눌러야 발송됩니다.
+              </DialogNote>
+              {previewStatus === 'CHANGED' && (
+                <DialogNote role="status" tone="negative">
+                  미리보기 이후 대상이나 내용이 바뀌었습니다. 다시 미리보기를
+                  만들어야 보낼 수 있습니다.
+                </DialogNote>
+              )}
+              {previewStatus === 'EXPIRED' && (
+                <DialogNote role="status" tone="negative">
+                  미리보기 유효 시간이 지났습니다. 다시 미리보기를 만들어야 보낼
+                  수 있습니다.
+                </DialogNote>
+              )}
+              <div
+                className={`flex flex-col gap-12 ${
+                  isPreviewCurrent && !previewMutation.isPending
+                    ? ''
+                    : 'opacity-40'
+                }`}
+              >
+                <p className="text-label1 text-neutral-tertiary">
+                  신청 {preview.result.applicationCount}건 · 수신 번호{' '}
+                  <span className="font-bold text-brand">
+                    {preview.result.recipientCount}
+                  </span>
+                  개 · 문자 {preview.result.messageCount}건 · 제외{' '}
+                  {preview.result.missingCount}건 (유효{' '}
+                  {formatDateTime(preview.result.expiresAt)}까지)
+                </p>
+                <ul className="max-h-[240px] divide-y-1 divide-solid divide-neutral-tertiary overflow-y-auto rounded-14 border-1 border-solid border-neutral-tertiary">
+                  {preview.result.items
+                    .slice(0, PREVIEW_ITEM_LIMIT)
+                    .map((item) => (
+                      <li
+                        key={item.targetId}
+                        className="flex flex-col gap-4 px-16 py-12 text-label1"
+                      >
+                        <p className="text-neutral-tertiary">
+                          {item.recipientMasked ?? '번호 없음'}
+                          {item.missingReason && (
+                            <span className="text-negative">
+                              {' '}
+                              · 제외:{' '}
+                              {MISSING_REASON_LABEL[item.missingReason] ??
+                                item.missingReason}
+                            </span>
+                          )}
+                        </p>
+                        {item.content && (
+                          <p className="whitespace-pre-wrap text-neutral-primary">
+                            {item.content}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                </ul>
+                {preview.result.items.length > PREVIEW_ITEM_LIMIT && (
+                  <p className="text-caption1 text-neutral-quaternary">
+                    앞 {PREVIEW_ITEM_LIMIT}건만 표시합니다.
+                  </p>
+                )}
+              </div>
+            </DialogSection>
+          )}
+
+          {jobData && (
+            <section className="flex flex-col gap-12" aria-live="polite">
+              <h3 className="text-body1 font-bold text-neutral-primary">
+                발송 상태 · {JOB_STATUS_LABEL[jobData.status]}
+              </h3>
+              <p className="text-label1 text-neutral-tertiary">
+                전체 {jobData.counts.total} · 전달{' '}
+                {jobData.counts.delivered + jobData.counts.accepted} · 진행{' '}
+                {jobData.counts.pending + jobData.counts.sending} · 실패{' '}
+                {jobData.counts.failed} · 결과 불명 {jobData.counts.unknown} ·
+                제외 {jobData.counts.missing}
+              </p>
+              {!isJobFinal && (
+                <DialogNote>창을 닫아도 발송은 계속됩니다.</DialogNote>
+              )}
+              {jobData.counts.unknown > 0 && (
+                <DialogNote>
+                  결과 불명 건은 중복 발송을 막기 위해 재시도하지 않습니다.
+                </DialogNote>
+              )}
+              <GroupMessageJobItems items={jobData.items} />
+            </section>
+          )}
+
+          {(notice || mutationError) && (
+            <p
+              ref={errorRef}
+              role="alert"
+              className="text-label1 font-medium text-negative"
+            >
+              {retryStale
+                ? retryStaleMessage
+                : (notice ?? errorMessage(mutationError))}
+            </p>
+          )}
+        </>
+      )}
+    </RegistrationDialog>
   );
 };
 

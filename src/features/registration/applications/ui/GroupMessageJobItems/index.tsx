@@ -28,20 +28,24 @@ const GroupMessageJobItems = ({ items }: { items: GroupMessageJobItem[] }) => {
   if (attention.length === 0) return null;
 
   return (
-    <div className="space-y-8">
-      <ul className="max-h-[200px] space-y-4 overflow-y-auto rounded-sm border-1 border-solid border-gray-200 px-16 py-12 text-body2r">
+    <div className="flex flex-col gap-8">
+      <ul className="flex max-h-[200px] flex-col gap-6 overflow-y-auto rounded-14 border-1 border-solid border-neutral-tertiary px-16 py-12 text-label1">
         {attention.slice(0, ITEM_LIMIT).map((item) => (
           <li key={item.targetId} className="flex flex-wrap gap-8">
-            <span className="text-gray-500">
+            <span className="text-neutral-tertiary">
               {item.recipientMasked ?? '번호 없음'}
             </span>
             <span
-              className={item.status === 'FAILED' ? 'text-error' : 'text-black'}
+              className={
+                item.status === 'FAILED'
+                  ? 'text-negative'
+                  : 'text-neutral-primary'
+              }
             >
               {ITEM_STATUS_LABEL[item.status]}
             </span>
             {(item.failureReason ?? item.missingReason) && (
-              <span className="text-gray-400">
+              <span className="text-neutral-quaternary">
                 {item.failureReason ?? item.missingReason}
               </span>
             )}
@@ -49,7 +53,7 @@ const GroupMessageJobItems = ({ items }: { items: GroupMessageJobItem[] }) => {
         ))}
       </ul>
       {attention.length > ITEM_LIMIT && (
-        <p className="text-caption1r text-gray-400">
+        <p className="text-caption1 text-neutral-quaternary">
           앞 {ITEM_LIMIT}건만 표시합니다.
         </p>
       )}

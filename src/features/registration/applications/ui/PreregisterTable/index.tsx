@@ -29,6 +29,8 @@ interface PreregisterTableProps {
   onToggle: (id: string) => void;
   onTogglePage: () => void;
   footerActions?: ReactNode;
+  /** 이미 카드 안에 있을 때 카드 틀 없이 그린다 */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -41,6 +43,7 @@ const PreregisterTable = ({
   onToggle,
   onTogglePage,
   footerActions,
+  bare,
   children,
 }: PreregisterTableProps) => {
   const columns: TableColumn<PreregisterRow>[] = [
@@ -50,8 +53,10 @@ const PreregisterTable = ({
       flex: 1.2,
       render: ({ name, relation, applicants }) => (
         <>
-          <p className="truncate text-black">{name ?? '-'}</p>
-          <p className="text-caption2r">
+          <p className="truncate font-medium text-neutral-primary">
+            {name ?? '-'}
+          </p>
+          <p className="text-caption1 font-regular">
             {RELATION_LABEL[relation]}
             {/* 예약 행은 일행 인원, 참가자 행은 항상 1명이라 표시하지 않는다 */}
             {relation === 'PARTY' && ` · ${applicants}명`}
@@ -64,7 +69,13 @@ const PreregisterTable = ({
       label: '연락처',
       flex: 1.2,
       render: ({ phoneNumber }) => (
-        <p className={phoneNumber ? 'text-black' : 'text-gray-300'}>
+        <p
+          className={
+            phoneNumber
+              ? 'font-medium text-neutral-primary'
+              : 'text-neutral-quaternary'
+          }
+        >
           {phoneNumber ?? '번호 없음'}
         </p>
       ),
@@ -74,7 +85,7 @@ const PreregisterTable = ({
       label: '직업',
       flex: 1,
       render: ({ occupation }) => (
-        <p className="truncate text-black">
+        <p className="truncate font-medium text-neutral-primary">
           {occupation ? OCCUPATION_LABEL[occupation] : '-'}
         </p>
       ),
@@ -84,7 +95,9 @@ const PreregisterTable = ({
       label: '회차',
       flex: 1.6,
       render: ({ sessionId }) => (
-        <p className="truncate text-black">{sessionLabel(sessionId)}</p>
+        <p className="truncate font-medium text-neutral-primary">
+          {sessionLabel(sessionId)}
+        </p>
       ),
     },
     {
@@ -93,7 +106,7 @@ const PreregisterTable = ({
       flex: 1.1,
       // 대기 예약은 생성 시각이 없다
       render: ({ createdAt }) => (
-        <p className={`text-caption1r ${createdAt ? '' : 'text-gray-300'}`}>
+        <p className={createdAt ? '' : 'text-neutral-quaternary'}>
           {createdAt ? formatDateTime(createdAt) : '기록 없음'}
         </p>
       ),
@@ -102,6 +115,7 @@ const PreregisterTable = ({
       key: 'status',
       label: '상태',
       flex: 0.9,
+      align: 'center',
       render: ({ status }) => (
         <StatusBadge tone={PREREGISTER_STATUS_TONE[status]}>
           {PREREGISTER_STATUS_LABEL[status]}
@@ -124,6 +138,7 @@ const PreregisterTable = ({
       onToggleRow={onToggle}
       onToggleAll={onTogglePage}
       footerActions={footerActions}
+      bare={bare}
     >
       {children}
     </RegistrationTable>

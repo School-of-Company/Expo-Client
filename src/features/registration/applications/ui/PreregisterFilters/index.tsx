@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TextButton } from '@/shared/ui';
 import { SearchInput } from '@/shared/ui/SearchInput';
 import { RegistrationSelect } from '../../../common';
 import { Q_MAX_LENGTH } from '../../../common/model/ledger';
@@ -53,6 +54,7 @@ const PreregisterFilters = ({
       </div>
       <div className="col-span-2 mobile:col-span-1">
         <RegistrationSelect
+          size="medium"
           ariaLabel="회차"
           value={filter.session}
           onChange={(session) => update({ session })}
@@ -60,18 +62,21 @@ const PreregisterFilters = ({
         />
       </div>
       <RegistrationSelect
+        size="medium"
         ariaLabel="상태"
         value={filter.status}
         onChange={(status) => update({ status })}
         options={PREREGISTER_STATUS_FILTERS}
       />
-      <button
-        type="button"
+      <TextButton
+        size="small"
+        color="assistive"
+        leadingIcon="reset"
         onClick={onReset}
-        className="whitespace-nowrap px-8 text-body2r text-gray-500 underline"
+        className="justify-self-start"
       >
         초기화
-      </button>
+      </TextButton>
     </div>
   );
 };

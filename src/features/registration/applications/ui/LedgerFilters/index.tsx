@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TextButton } from '@/shared/ui';
 import { SearchInput } from '@/shared/ui/SearchInput';
 import { formatDateWithWeekday, RegistrationSelect } from '../../../common';
 import {
@@ -63,8 +64,8 @@ const LedgerFilters = ({
   return (
     <div className="space-y-8">
       {/* 두 줄로 줄인다: 검색 2개·회차 / 상태·직업·행사일·정렬·초기화 */}
-      <div className="grid grid-cols-6 items-center gap-12 tablet:grid-cols-2 mobile:grid-cols-1">
-        <div className="col-span-2 mobile:col-span-1">
+      <div className="grid grid-cols-6 items-center gap-12 tablet:grid-cols-2">
+        <div className="col-span-2">
           <SearchInput
             label="참가자 이름·연락처 검색"
             placeholder="이름·연락처"
@@ -72,7 +73,7 @@ const LedgerFilters = ({
             onChange={(value) => setKeyword(value.slice(0, Q_MAX_LENGTH))}
           />
         </div>
-        <div className="col-span-2 mobile:col-span-1">
+        <div className="col-span-2">
           <SearchInput
             label="제출 당시 제목 검색"
             placeholder="제출 당시 제목으로 검색"
@@ -80,8 +81,9 @@ const LedgerFilters = ({
             onChange={(value) => setTitle(value.slice(0, SEARCH_MAX_LENGTH))}
           />
         </div>
-        <div className="col-span-2 mobile:col-span-1">
+        <div className="col-span-2">
           <RegistrationSelect
+            size="medium"
             ariaLabel="회차"
             value={filter.session}
             onChange={(session) => update({ session })}
@@ -95,6 +97,7 @@ const LedgerFilters = ({
           />
         </div>
         <RegistrationSelect
+          size="medium"
           ariaLabel="상태"
           value={filter.status}
           onChange={(status) =>
@@ -111,6 +114,7 @@ const LedgerFilters = ({
           ]}
         />
         <RegistrationSelect
+          size="medium"
           ariaLabel="직업"
           value={filter.occupation}
           onChange={(occupation) =>
@@ -125,6 +129,7 @@ const LedgerFilters = ({
           ]}
         />
         <RegistrationSelect
+          size="medium"
           ariaLabel="행사일"
           value={filter.eventDate}
           onChange={(eventDate) => update({ eventDate })}
@@ -137,18 +142,21 @@ const LedgerFilters = ({
           ]}
         />
         <RegistrationSelect
+          size="medium"
           ariaLabel="정렬"
           value={filter.sort}
           onChange={(sort) => update({ sort: sort as AdminApplicationSort })}
           options={LEDGER_SORT_OPTIONS}
         />
-        <button
-          type="button"
+        <TextButton
+          size="small"
+          color="assistive"
+          leadingIcon="reset"
           onClick={onReset}
-          className="whitespace-nowrap px-8 text-body2r text-gray-500 underline"
+          className="justify-self-start"
         >
           초기화
-        </button>
+        </TextButton>
       </div>
     </div>
   );

@@ -1,15 +1,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { XMark } from '@/shared/assets/icons';
-import { CheckBoxIcon, CheckedBoxIcon } from '@/shared/assets/svg';
-import { useModalDialog } from '@/shared/model';
 import {
   ReportExcelScope,
   ReportExcelTemplate,
 } from '@/shared/types/registration/type';
 import { Button } from '@/shared/ui';
-import { useReportExcelDownload } from '../../../common';
+import {
+  DialogNote,
+  DialogSection,
+  OptionCard,
+  RegistrationDialog,
+  useReportExcelDownload,
+} from '../../../common';
 import {
   AdminApplicationStatus,
   ProgramSessionDefinition,
@@ -85,8 +88,6 @@ const ExcelDownloadModal = ({
 
   // 성공·실패와 관계없이 대장의 선택과 필터는 그대로 둔다
   const { mutate: download, isPending } = useReportExcelDownload(onClose);
-  // 파일을 만드는 중에는 닫기 버튼처럼 Escape 로도 닫지 않는다
-  const dialogRef = useModalDialog({ onClose, canClose: !isPending });
 
   const plan = useMemo(
     () =>
@@ -149,133 +150,108 @@ const ExcelDownloadModal = ({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center px-[18px]"
-      style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="excel-download-title"
-        tabIndex={-1}
-        className="flex max-h-[90vh] w-full max-w-[792px] flex-col gap-[40px] overflow-y-auto rounded-sm bg-white px-[40px] py-[36px] outline-none mobile:px-20"
-      >
-        <div className="flex items-center">
-          <p
-            id="excel-download-title"
-            className="flex-grow text-center text-h2r text-black mobile:text-body1r"
-          >
-            엑셀 다운로드
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isPending}
-            aria-label="닫기"
-            className="-m-10 flex h-[44px] w-[44px] shrink-0 items-center justify-center"
-          >
-            <XMark />
-          </button>
-        </div>
-
-        <div className="space-y-[10px]">
-          <p className="text-h3b text-black">양식</p>
-          {TEMPLATE_GROUPS.map((group) => (
-            <div key={group} className="space-y-8">
-              <p className="text-caption1b text-gray-500">
-                {EXCEL_TEMPLATE_GROUP_LABEL[group]}
-              </p>
-              <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-                {EXCEL_TEMPLATE_OPTIONS.filter(
-                  (option) => option.group === group,
-                ).map(({ value, label }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => handleTemplateChange(value)}
-                    aria-pressed={template === value}
-                    className={`flex items-center gap-12 rounded-sm border-1 border-solid px-16 py-12 text-left duration-200 ${
-                      template === value ? 'border-main-600' : 'border-gray-200'
-                    }`}
-                  >
-                    {template === value ? <CheckedBoxIcon /> : <CheckBoxIcon />}
-                    <span className="text-body2r text-black">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-          <p className="text-caption1r text-gray-500">
-            {
-              EXCEL_TEMPLATE_OPTIONS.find(({ value }) => value === template)
-                ?.description
-            }
-          </p>
-        </div>
-
-        <div className="space-y-[10px]">
-          <p className="text-h3b text-black">범위</p>
-          <div className="grid grid-cols-2 gap-12 mobile:grid-cols-1">
-            {scopeOptions.map(({ value, label, count }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setScope(value)}
-                disabled={!allowedScopes.includes(value)}
-                aria-pressed={scope === value}
-                className={`flex items-center gap-12 rounded-sm border-1 border-solid px-16 py-12 text-left duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  scope === value ? 'border-main-600' : 'border-gray-200'
-                }`}
-              >
-                {scope === value ? <CheckedBoxIcon /> : <CheckBoxIcon />}
-                <span className="text-body2r text-black">{label}</span>
-                <span className="ml-auto text-body2r text-main-600">
-                  {count ?? '-'}
-                </span>
-              </button>
-            ))}
-          </div>
-          <p className="text-caption1r text-gray-500">
-            {targetCount === undefined
-              ? '현재 필터 건수를 확인하고 있습니다'
-              : isTraineeSubset
-                ? `현재 필터 ${targetCount}건 중 연수 신청만 받습니다. 연수 신청이 없으면 다운로드되지 않습니다`
-                : `대상 신청 ${targetCount}건 (${describeStatus(targetStatusCounts)})`}
-            {scope === 'FILTER' &&
-              '. 화면 페이지와 관계없이 서버가 필터 조건 전체를 대상으로 고정합니다(최대 10000건, 15분 유지). 상태를 고르지 않으면 모든 상태가 포함됩니다'}
-            {isPersonDeduped &&
-              '. 같은 사람은 1번만 출력되어 행 수가 신청 건수보다 적을 수 있습니다'}
-            .
-          </p>
-          {scope === 'FILTER' && (
-            <p className="text-caption1r text-gray-500">
-              보내는 조건: {filterConditions.join(' · ')}
-            </p>
-          )}
-          {!allowedScopes.includes('FILTER') && (
-            <p className="text-caption1r text-gray-500">
-              {ATTENDANCE_FILTER_BLOCKER}
-            </p>
-          )}
-        </div>
-
-        {blockers.length > 0 && (
-          <div className="space-y-[10px]">
-            <p className="text-h3b text-black">다운로드할 수 없는 이유</p>
-            <ul className="list-disc space-y-4 rounded-sm border-1 border-solid border-gray-200 py-12 pl-32 pr-16 text-body2r text-gray-500">
-              {blockers.map((blocker) => (
-                <li key={blocker}>{blocker}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        <Button type="button" disabled={!canDownload} onClick={handleDownload}>
+    <RegistrationDialog
+      titleId="excel-download-title"
+      title="엑셀 다운로드"
+      size="wide"
+      onClose={onClose}
+      closeDisabled={isPending}
+      footer={
+        <Button
+          type="button"
+          size="large"
+          leadingIcon="download"
+          disabled={!canDownload}
+          onClick={handleDownload}
+        >
           {isPending ? '파일 만드는 중...' : 'XLSX 다운로드'}
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <DialogSection title="양식">
+        {TEMPLATE_GROUPS.map((group) => (
+          <div key={group} className="flex flex-col gap-8">
+            <p className="text-label2 font-bold text-neutral-tertiary">
+              {EXCEL_TEMPLATE_GROUP_LABEL[group]}
+            </p>
+            <div className="grid grid-cols-2 gap-8 mobile:grid-cols-1">
+              {EXCEL_TEMPLATE_OPTIONS.filter(
+                (option) => option.group === group,
+              ).map(({ value, label }) => (
+                <OptionCard
+                  key={value}
+                  selected={template === value}
+                  onClick={() => handleTemplateChange(value)}
+                  label={label}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+        <DialogNote>
+          {
+            EXCEL_TEMPLATE_OPTIONS.find(({ value }) => value === template)
+              ?.description
+          }
+        </DialogNote>
+      </DialogSection>
+
+      <DialogSection title="범위">
+        <div className="grid grid-cols-2 gap-8 mobile:grid-cols-1">
+          {scopeOptions.map(({ value, label, count }) => {
+            const isAllowed = allowedScopes.includes(value);
+            return (
+              <OptionCard
+                key={value}
+                selected={scope === value}
+                onClick={() => setScope(value)}
+                disabled={!isAllowed}
+                label={label}
+                trailing={
+                  isAllowed ? (
+                    <span className="text-label1 font-bold text-brand">
+                      {count ?? '-'}
+                    </span>
+                  ) : (
+                    <span className="text-caption1 font-medium text-neutral-quaternary">
+                      사용 불가
+                    </span>
+                  )
+                }
+              />
+            );
+          })}
+        </div>
+        <DialogNote>
+          {targetCount === undefined
+            ? '현재 필터 건수를 확인하고 있습니다'
+            : isTraineeSubset
+              ? `현재 필터 ${targetCount}건 중 연수 신청만 받습니다. 연수 신청이 없으면 다운로드되지 않습니다`
+              : `대상 신청 ${targetCount}건 (${describeStatus(targetStatusCounts)})`}
+          {scope === 'FILTER' &&
+            '. 화면 페이지와 관계없이 서버가 필터 조건 전체를 대상으로 고정합니다(최대 10000건, 15분 유지). 상태를 고르지 않으면 모든 상태가 포함됩니다'}
+          {isPersonDeduped &&
+            '. 같은 사람은 1번만 출력되어 행 수가 신청 건수보다 적을 수 있습니다'}
+          .
+        </DialogNote>
+        {scope === 'FILTER' && (
+          <DialogNote>보내는 조건: {filterConditions.join(' · ')}</DialogNote>
+        )}
+        {!allowedScopes.includes('FILTER') && (
+          <DialogNote>{ATTENDANCE_FILTER_BLOCKER}</DialogNote>
+        )}
+      </DialogSection>
+
+      {blockers.length > 0 && (
+        <DialogSection title="다운로드할 수 없는 이유">
+          <ul className="flex list-disc flex-col gap-4 rounded-12 bg-neutral-secondary py-12 pl-32 pr-16 text-label1 text-neutral-secondary">
+            {blockers.map((blocker) => (
+              <li key={blocker}>{blocker}</li>
+            ))}
+          </ul>
+        </DialogSection>
+      )}
+    </RegistrationDialog>
   );
 };
 
