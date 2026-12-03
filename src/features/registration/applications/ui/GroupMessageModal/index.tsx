@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getErrorStatus } from '@/shared/libs/http/apiError';
 import { useExpoDetail } from '@/shared/queries';
 import { Button, confirmDialog, Icon, Loading, TextButton } from '@/shared/ui';
@@ -234,8 +234,7 @@ const GroupMessageModal = ({
       description: '보낸 뒤에는 취소할 수 없습니다.',
       confirmLabel: '보내기',
     });
-    // 확인창이 떠 있는 동안 이미 시작됐으면 한 번 더 보내지 않는다
-    if (!ok || executeMutation.isPending) return;
+    if (!ok) return;
     setNotice(null);
     executeMutation.mutate();
   };
@@ -261,7 +260,7 @@ const GroupMessageModal = ({
       description: '보낸 뒤에는 취소할 수 없습니다.',
       confirmLabel: '다시 보내기',
     });
-    if (!ok || retryMutation.isPending) return;
+    if (!ok) return;
     retryMutation.mutate();
   };
 
@@ -283,6 +282,12 @@ const GroupMessageModal = ({
   };
   const mutationError =
     previewMutation.error ?? executeMutation.error ?? retryMutation.error;
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  // 버튼은 아래에 고정돼 있어, 본문 끝에 붙는 오류가 화면 밖이면 보이게 스크롤한다
+  useEffect(() => {
+    if (notice || mutationError)
+      errorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [notice, mutationError]);
   // Notification 서버는 작업을 만들 때 저장한 fingerprint 와만 비교해서, 새 미리보기로는 재시도가 통과하지 못한다
   const retryStaleMessage =
     '대상이 바뀌어 이 작업은 재시도할 수 없습니다. 창을 닫고 필요한 대상만 새로 선택해 발송해 주세요.';
@@ -653,7 +658,11 @@ const GroupMessageModal = ({
           )}
 
           {(notice || mutationError) && (
-            <p role="alert" className="text-label1 font-medium text-negative">
+            <p
+              ref={errorRef}
+              role="alert"
+              className="text-label1 font-medium text-negative"
+            >
               {retryStale
                 ? retryStaleMessage
                 : (notice ?? errorMessage(mutationError))}

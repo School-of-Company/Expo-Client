@@ -185,7 +185,7 @@ const PreregisterLedger = () => {
                 onChange={handleFilterChange}
                 onReset={() => handleFilterChange(INITIAL_PREREGISTER_FILTER)}
               />
-              <div className="flex items-center justify-end gap-8">
+              <div className="flex items-center justify-end gap-8 mobile:flex-col mobile:items-stretch">
                 {selected.size > 0 && (
                   <TextButton
                     size="small"

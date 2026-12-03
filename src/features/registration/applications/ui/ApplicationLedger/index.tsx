@@ -245,7 +245,7 @@ const ApplicationLedger = () => {
                     {' · '}취소 {statusCounts.CANCELLED ?? 0}
                   </p>
                 )}
-                <div className="flex items-center gap-8">
+                <div className="flex items-center gap-8 mobile:w-full mobile:flex-col mobile:items-stretch">
                   {selected.size > 0 && (
                     <TextButton
                       size="small"
