@@ -58,7 +58,7 @@
     "@storybook/addon-links": "^8.3.5",
     "@storybook/addon-onboarding": "^8.3.5",
     "@storybook/blocks": "^8.3.5",
-    "@storybook/nextjs": "^8.3.5",
+    "@storybook/nextjs": "^11.0.7",
     "@storybook/react": "^8.3.5",
     "@storybook/test": "^8.3.5",
     "@tanstack/eslint-plugin-query": "^5.62.1",
