@@ -3,13 +3,11 @@ import {
   DynamicFormValues,
   FormattedApplicationData,
 } from '@/shared/types/application/type';
-import { ApplicationType } from '@/shared/types/exhibition/type';
 import { processDynamicFormData } from '../process/processDynamicFormData';
 import { resolveFieldValue } from '../process/resolveFieldValue';
 
 export const createStandardApplicationFormatter = (
   dynamicFormItems: DynamicFormItem[],
-  applicationType?: ApplicationType,
 ) => {
   return (
     data: DynamicFormValues & { privacyConsent: boolean },
@@ -30,20 +28,12 @@ export const createStandardApplicationFormatter = (
     const phoneValue =
       typeof rawPhone === 'string' ? rawPhone.replace(/[\s-]/g, '') : undefined;
 
-    let nameValue: string | undefined;
-    let informationJsonData = processedData;
-
-    if (nameField) {
-      nameValue = resolveFieldValue(data, nameField) as string | undefined;
-
-      if (applicationType === 'FIELD') {
-        const { [nameField.title]: _, ...rest } = processedData;
-        informationJsonData = rest;
-      }
-    }
+    const nameValue = nameField
+      ? (resolveFieldValue(data, nameField) as string | undefined)
+      : undefined;
 
     return {
-      informationJson: JSON.stringify(informationJsonData),
+      informationJson: JSON.stringify(processedData),
       ...(data.privacyConsent !== undefined && {
         personalInformationStatus: data.privacyConsent,
       }),

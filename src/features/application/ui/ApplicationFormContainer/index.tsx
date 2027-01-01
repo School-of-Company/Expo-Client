@@ -121,8 +121,6 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
       const dynamicFormValues = rest as DynamicFormValues;
       const allQuestions = formList?.dynamicForm ?? [];
 
-      const formatter = getFormatter(userType, allQuestions, applicationType);
-
       // 기존 일행이 있으면 이 폼을 그리지 않으므로, 여기 오는 일반 현장등록은 최초등록이다
       if (isStandardField) {
         const first = buildFirstFieldVisit(
@@ -155,7 +153,10 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
         return;
       }
 
-      const formattedData = formatter({
+      const formattedData = getFormatter(
+        userType,
+        allQuestions,
+      )({
         ...dynamicFormValues,
         privacyConsent,
       } as DynamicFormValues & { privacyConsent: boolean });

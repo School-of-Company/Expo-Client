@@ -176,10 +176,9 @@ const PreRegisterContainer = ({
 
     setIsSubmitting(true);
     try {
-      const formatted = createStandardApplicationFormatter(
-        questions,
-        'PRE',
-      )(data as DynamicFormValues & { privacyConsent: boolean });
+      const formatted = createStandardApplicationFormatter(questions)(
+        data as DynamicFormValues & { privacyConsent: boolean },
+      );
       // 인증하지 않으면 서버가 신청서의 번호로 QR을 보내므로 번호 없이는 접수되지 않는다
       if (verificationRequired === false && !formatted.phoneNumber) {
         toast.error('휴대전화 번호를 입력해주세요');
