@@ -9,7 +9,6 @@ import { INELIGIBLE_REASON_LABEL } from '../forms/model/programApply';
 const URL_MAP: Record<string, string> = {
   STANDARD_PRE: '/application/pre-standard/',
   TRAINEE_PRE: '/application/',
-  STANDARD_FIELD: '/application/field/standard/',
   TRAINEE_FIELD: '/application/field/',
 };
 
