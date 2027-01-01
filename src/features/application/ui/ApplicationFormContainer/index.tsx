@@ -17,28 +17,21 @@ import {
   loadVerifiedPhone,
   useRequireParticipantSession,
 } from '@/features/phone-verification';
-import { getExpoRoutes } from '@/shared/config';
 import { withLoading } from '@/shared/hocs';
 import { DynamicFormValues } from '@/shared/types/application/type';
 import { ApplicationType } from '@/shared/types/exhibition/type';
 import { DetailHeader, Button } from '@/shared/ui';
-import {
-  ApplicationSubmitError,
-  postApplication,
-} from '../../api/postApplication';
+import { postApplication } from '../../api/postApplication';
 import { useFieldRelease } from '../../forms/model/fieldRelease';
 import {
   useFieldVisitParty,
   useRegisterFieldVisits,
 } from '../../forms/model/useFieldVisits';
-import { useParticipantExpoDetail } from '../../forms/model/useParticipantExpoDetail';
 import FieldVisitRegistration from '../../forms/ui/FieldVisitRegistration';
 import { createSubmissionKeys } from '../../lib/createSubmissionKeys';
 import { getFormatter } from '../../lib/formatterService';
 import { buildFirstFieldVisit } from '../../lib/process/buildFirstFieldVisit';
 import { findRegistrationAnswerError } from '../../lib/process/findRegistrationAnswerError';
-
-const ALREADY_PREREGISTERED_TODAY = 'ALREADY_PREREGISTERED_TODAY';
 
 const ApplicationFormContainer = ({ params }: { params: string }) => {
   const searchParams = useSearchParams();
@@ -61,47 +54,31 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
     !field.isLoading &&
     !field.isError &&
     !field.released;
-  // 일반 현장등록은 휴대폰 인증 뒤 제출한다(세션이 없으면 서버가 401 SESSION_REQUIRED). 설정을 못 받으면 인증 필요로 본다
+  // 방문일 API 는 참가자 세션이 필요해, 박람회의 휴대전화 인증 설정과 관계없이 인증 뒤 제출한다
   const isStandardField =
     userType === 'STANDARD' && applicationType === 'FIELD';
-  const { data: expo, isError: isExpoError } = useParticipantExpoDetail(params);
-  const verificationRequired = !isStandardField
-    ? false
-    : expo || isExpoError
-      ? expo?.participantPhoneVerificationRequired !== false
-      : undefined;
-  const { isVerified } = useRequireParticipantSession(
-    params,
-    verificationRequired,
-  );
+  const { isVerified } = useRequireParticipantSession(params, isStandardField);
   // 서버는 입력값 대신 인증한 번호로 저장하므로 그 번호를 채우고 잠근다
   const [verifiedPhone] = useState(() => loadVerifiedPhone(params));
   const phoneFieldId = formList?.dynamicForm?.find(
     (question) => question.dynamicFormType === 'PHONE_NUMBER',
   )?.id;
   const lockedPhone =
-    verificationRequired && verifiedPhone && phoneFieldId !== undefined
+    isStandardField && verifiedPhone && phoneFieldId !== undefined
       ? { fieldId: String(phoneFieldId), value: verifiedPhone }
       : undefined;
   const [sessionIssue, setSessionIssue] = useState<SessionIssue>();
   // 인증한 번호의 기존 일행과 오늘 방문일 등록 상태를 먼저 조회한다. 끝나기 전에는 빈 신규 폼을 열지 않는다
-  const fieldParty = useFieldVisitParty(
-    params,
-    isStandardField && verificationRequired === true && isVerified,
-  );
+  const fieldParty = useFieldVisitParty(params, isStandardField && isVerified);
   // 처음 조회된 결과로 화면을 정한다. 작성 중 재조회로 입력 폼이 기존 일행 화면으로 바뀌어 입력이 사라지지 않게 한다
   const [hasExistingParty, setHasExistingParty] = useState<boolean>();
   if (fieldParty.party && hasExistingParty === undefined) {
     setHasExistingParty(fieldParty.party.participants.length > 0);
   }
   const showFieldVisits = !!fieldParty.party && hasExistingParty === true;
-  // 일행이 0명이면 대표자·동행자를 방문일 API 로 최초등록한다. 구 FIELD API 는 호출하지 않는다
-  const isFirstFieldVisit = !!fieldParty.party && hasExistingParty === false;
   const { mutateAsync: registerFieldVisits } = useRegisterFieldVisits(params);
   // 신규 참가자 참조값은 같은 내용의 재시도에서 유지하고, 성공 뒤에만 비운다
   const references = useRef<string[]>([]);
-  // 그날 회차에 확정된 사전등록이 있는 번호는 현장등록 대신 받은 QR로 입장한다(Expo-Application-Server#261)
-  const [isPreregisteredToday, setIsPreregisteredToday] = useState(false);
 
   // 행사가 시작되면 예전 일반 사전등록 폼 주소는 사전등록 종료 안내로 보낸다
   const isClosedStandardPre =
@@ -146,7 +123,8 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
 
       const formatter = getFormatter(userType, allQuestions, applicationType);
 
-      if (isFirstFieldVisit) {
+      // 기존 일행이 있으면 이 폼을 그리지 않으므로, 여기 오는 일반 현장등록은 최초등록이다
+      if (isStandardField) {
         const first = buildFirstFieldVisit(
           dynamicFormValues,
           allQuestions,
@@ -182,17 +160,6 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
         privacyConsent,
       } as DynamicFormValues & { privacyConsent: boolean });
 
-      if (
-        userType === 'STANDARD' &&
-        applicationType === 'FIELD' &&
-        !('phoneNumber' in formattedData && formattedData.phoneNumber)
-      ) {
-        toast.error(
-          '휴대폰 번호가 없으면 현장 관리자에게 종이 QR을 요청해주세요.',
-        );
-        return;
-      }
-
       await postApplication(
         params,
         'application',
@@ -210,10 +177,6 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
       );
     } catch (error) {
       setSessionIssue(getSessionIssue(error));
-      setIsPreregisteredToday(
-        error instanceof ApplicationSubmitError &&
-          error.code === ALREADY_PREREGISTERED_TODAY,
-      );
       toast.error(
         error instanceof Error ? error.message : '폼 등록에 실패했습니다',
       );
@@ -302,27 +265,6 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
             issue={(sessionIssue ?? fieldParty.sessionIssue)!}
           />
         )}
-        {isPreregisteredToday && (
-          <div
-            role="alert"
-            className="flex flex-col gap-8 rounded-sm border-1 border-solid border-error bg-white p-24"
-          >
-            <p className="text-body2b text-error">
-              이미 사전등록하셨습니다. 받으신 QR로 입장해 주세요.
-            </p>
-            <p className="text-body2r text-gray-600">
-              오늘 회차에 확정된 사전등록이 있어 현장등록을 하지 않아도 됩니다.
-              QR을 다시 보려면 내 신청에서 확인해주세요.
-            </p>
-            <Link
-              href={getExpoRoutes(params).applicationMy}
-              className="self-start text-body2b text-main-600 underline"
-            >
-              내 신청·QR 보기
-            </Link>
-          </div>
-        )}
-
         {showFieldVisits && fieldParty.party && (
           <FieldVisitRegistration
             expoId={params}

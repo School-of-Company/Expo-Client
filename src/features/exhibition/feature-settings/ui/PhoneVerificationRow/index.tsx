@@ -48,7 +48,7 @@ const PhoneVerificationRow = ({
             className="break-keep text-label1 font-regular text-neutral-tertiary"
           >
             켜면 일반 참가자가 사전등록·현장등록 전에 휴대전화 인증을
-            거칩니다(기본). 끄면 두 등록은 인증 없이 받습니다. 내 신청
+            거칩니다(기본). 끄면 사전등록은 인증 없이 받습니다. 현장등록·내 신청
             확인·프로그램 신청은 설정과 관계없이 인증이 필요합니다. 인증번호
             문자는 자동 알림·단체 메시지 설정과 관계없이 보냅니다.
           </p>
