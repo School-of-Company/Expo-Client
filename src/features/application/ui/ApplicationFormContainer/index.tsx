@@ -57,7 +57,11 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
   // 방문일 API 는 참가자 세션이 필요해, 박람회의 휴대전화 인증 설정과 관계없이 인증 뒤 제출한다
   const isStandardField =
     userType === 'STANDARD' && applicationType === 'FIELD';
-  const { isVerified } = useRequireParticipantSession(params, isStandardField);
+  // 공개 전에는 인증부터 시키지 않고 공개 예정 안내를 보여 준다
+  const { isVerified } = useRequireParticipantSession(
+    params,
+    isStandardField && (field.isLoading ? undefined : field.released),
+  );
   // 서버는 입력값 대신 인증한 번호로 저장하므로 그 번호를 채우고 잠근다
   const [verifiedPhone] = useState(() => loadVerifiedPhone(params));
   const phoneFieldId = formList?.dynamicForm?.find(
@@ -69,7 +73,10 @@ const ApplicationFormContainer = ({ params }: { params: string }) => {
       : undefined;
   const [sessionIssue, setSessionIssue] = useState<SessionIssue>();
   // 인증한 번호의 기존 일행과 오늘 방문일 등록 상태를 먼저 조회한다. 끝나기 전에는 빈 신규 폼을 열지 않는다
-  const fieldParty = useFieldVisitParty(params, isStandardField && isVerified);
+  const fieldParty = useFieldVisitParty(
+    params,
+    isStandardField && field.released && isVerified,
+  );
   // 처음 조회된 결과로 화면을 정한다. 작성 중 재조회로 입력 폼이 기존 일행 화면으로 바뀌어 입력이 사라지지 않게 한다
   const [hasExistingParty, setHasExistingParty] = useState<boolean>();
   if (fieldParty.party && hasExistingParty === undefined) {
